@@ -237,7 +237,7 @@ function startLevel() {
 
 // ---------- Deutschland-Modus ----------
 // Jeder Landkreis und jede kreisfreie Stadt ist ein Territorium. 1 Welteinheit = 100 m. Daten: kreise.js
-const LAND = { ready: false, w: 0, h: 0, c: [], arcs: [], dirty: true, ov: document.createElement('canvas'), own: null, ovT: 0, hud: '' };
+const LAND = { ready: false, w: 0, h: 0, c: [], arcs: [], dirty: true, ov: document.createElement('canvas'), own: null, ovT: 0, hud: '', share: 0 };
 const LAND_TONES = ['#fff4d9', '#e2dfd6', '#f1e6d3', '#eceff1', '#d8dcdf'];
 
 function loadLand() {
@@ -347,7 +347,7 @@ function startLand(resume) {
   LAND.own = null; LAND.dirty = true; LAND.hud = ''; LAND.supply = 2;
   const mine = S.nodes.filter(n => n.owner === 1), me = mine.reduce((a, b) => (b.count > a.count ? b : a), mine[0] || S.nodes[0]);
   cam.vx = cam.vy = 0; cam.anim = null; cam.z = zDef; cam.x = me.x; cam.y = me.y; clampCam();
-  if (!sv) toast(`Du startest in: ${me.c.name}. Wer zuerst ${landGoal()} Kreise hält, gewinnt. Doppeltipp auf eine Basis wählt alle eigenen im Bild.`, 7000);
+  if (!sv) toast(`Du startest in: ${me.c.name}. Erobere alle ${S.nodes.length} Kreise, um zu gewinnen. Doppeltipp auf eine Basis wählt alle eigenen im Bild.`, 7000);
 }
 
 // Eine Runde dauert länger, deshalb wird sie beim Pausieren und Verlassen der App gesichert.
@@ -366,10 +366,13 @@ function readLandSave() {
 function clearLandSave() { try { localStorage.removeItem(LAND_SAVE); } catch (e) {} }
 
 const landCount = () => { const k = new Array(COLORS.length).fill(0); for (const n of S.nodes) k[n.owner]++; return k; };
-const landGoal = () => Math.floor(S.nodes.length / 2) + 1;   // absolute Mehrheit der Kreise
+
+// Ab 40 % der Kreise in deiner Hand verlieren die Gegner an Tempo und Nachschub (0 = normal, 1 = am schwächsten, ab 70 %).
+// Sonst würde sich das Erobern der letzten Kreise festfahren.
+const landEase = () => clamp((LAND.share - 0.4) / 0.3, 0, 1);
 
 function landHud() {
-  const t = `Runde ${S.round} · ${landCount()[1]}/${landGoal()}`;
+  const t = `Runde ${S.round} · ${landCount()[1]}/${S.nodes.length}`;
   if (t !== LAND.hud && !S.over) lvlEl.textContent = LAND.hud = t;
 }
 
@@ -384,7 +387,7 @@ function aiThinkLand(p) {
 
   const spare = n => Math.floor(n.count - out[n.id] - Math.max(0, foe[n.id] / n.def - own[n.id]) - 1);
   const send = (a, b, k) => { k = Math.floor(k); if (k < 1) return; order(a, b, k, p); out[a.id] += k; own[b.id] += k; };
-  let acts = Math.min(D.acts, 1 + Math.floor(mine.length / 6)) + Math.floor(mine.length / clamp(40 - (S.time - 600) / 20, 10, 40));  // große Reiche werden ab Minute 10 immer aktiver, damit die Runde ein Ende findet
+  let acts = Math.min(D.acts, 1 + Math.floor(mine.length / 6)) + Math.floor(mine.length / 40 * (1 - landEase()));
 
   // 1) Bedrohte Kreise verstärken
   if (Math.random() < D.defendChance) for (const n of mine) {
@@ -535,12 +538,13 @@ function arrive(u, n) {
   if (n.count < 0) { n.owner = u.o; n.count = -n.count * def; }
 }
 
-const growOf = n => n.prod * (n.owner >= 2 ? S.D.growMul : 1);
+const growOf = n => n.prod * (n.owner >= 2 ? S.D.growMul * (S.mode === 'land' ? 1 - 0.65 * landEase() : 1) : 1);
 
 // ---------- Simulation ----------
 const grid = new Map();
 function step(dt) {
   S.time += dt;
+  if (S.mode === 'land') LAND.share = landCount()[1] / S.nodes.length;
   for (const n of S.nodes) {
     if (n.owner === 0) continue;
     if (n.count < n.cap) n.count = Math.min(n.cap, n.count + growOf(n) * dt);
@@ -576,7 +580,7 @@ function step(dt) {
   S.units = S.units.filter(u => !u.dead);
   for (const ai of S.ais) {
     ai.t -= dt;
-    if (ai.t <= 0) { (S.mode === 'land' ? aiThinkLand : aiThink)(ai.p); ai.t = S.D.think * (0.7 + 0.6 * Math.random()); }
+    if (ai.t <= 0) { (S.mode === 'land' ? aiThinkLand : aiThink)(ai.p); ai.t = S.D.think * (0.7 + 0.6 * Math.random()) * (S.mode === 'land' ? 1 + 2 * landEase() : 1); }
   }
   if (S.mode === 'land' && (LAND.supply -= dt) <= 0) { supplyLand(); LAND.supply = 2; }
   checkEnd();
@@ -592,8 +596,10 @@ function aliveOwners() {
 function checkEnd() {
   if (S.over) return;
   if (S.mode === 'land') {
-    const w = landCount().findIndex((k, o) => o > 0 && k >= landGoal());
-    if (w > 0) { finish(w === 1, w === 1 ? 0 : w); return; }
+    // Sieg erst, wenn alle Kreise erobert sind, auch die neutralen
+    if (S.nodes.every(n => n.owner === 1)) finish(true);
+    else if (!aliveOwners().has(1)) finish(false);
+    return;
   }
   const a = aliveOwners();
   if (!a.has(1)) finish(false);
@@ -1200,7 +1206,7 @@ const show = (id, on) => $(id).classList.toggle('show', on);
 
 function menuLabels() {
   $('rndSub').textContent = `Level ${S.level}`;
-  $('landSub').textContent = readLandSave() ? `Runde ${S.round} fortsetzen` : `Runde ${S.round} · 401 Kreise, 201 zum Sieg`;
+  $('landSub').textContent = readLandSave() ? `Runde ${S.round} fortsetzen` : `Runde ${S.round} · erobere alle 401 Kreise`;
   if (!window.KREISE) { $('landSub').textContent = 'Datei kreise.js fehlt'; $('landBtn').disabled = true; }
   lvlEl.textContent = 'Bastion';
 }
@@ -1211,15 +1217,14 @@ function toast(txt, ms) {
   clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), ms);
 }
 
-const COLOR_NAMES = ['', 'Blau', 'Rot', 'Orange', 'Lila', 'Grün', 'Pink'];
-function finish(won, by) {
+function finish(won) {
   S.over = true; S.running = false; input.drag = null; input.tap = [];
   const land = S.mode === 'land', name = land ? 'Runde' : 'Level', nr = land ? S.round : S.level;
   if (land) { clearLandSave(); if (won) save(LAND_KEY, ++S.round); }
   else if (won) save(SAVE_KEY, ++S.level);
   $('endTitle').textContent = won ? 'Gewonnen' : 'Verloren';
   $('endTitle').className = 'hl ' + (won ? 'win' : 'lose');
-  $('endSub').textContent = by ? `${COLOR_NAMES[by]} hat die Mehrheit` : `${name} ${nr}${won ? ' geschafft' : ''}`;
+  $('endSub').textContent = `${name} ${nr}${won ? ' geschafft' : ''}`;
   $('endBtn').textContent = !won ? 'Nochmal' : land ? 'Nächste Runde' : 'Nächstes Level';
   setTimeout(() => show('endOv', true), 700);
 }

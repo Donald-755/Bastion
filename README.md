@@ -18,7 +18,7 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 ## Modi
 
 - **Zufallskarte:** jede Runde eine neue Landkarte, Schwierigkeit steigt pro Level.
-- **Deutschland:** alle 294 Landkreise und 107 kreisfreien Städte (Stand 2026) sind je ein Gebiet, dazu 5 Gegner. Wer zuerst 201 der 401 Kreise hält, gewinnt. Pausieren oder Verlassen der App speichert die Runde.
+- **Deutschland:** alle 294 Landkreise und 107 kreisfreien Städte (Stand 2026) sind je ein Gebiet, dazu 5 Gegner. Du gewinnst erst, wenn dir alle 401 Kreise gehören, auch die neutralen. Verloren hast du, wenn dir kein Kreis und keine Truppe mehr bleibt. Pausieren oder Verlassen der App speichert die Runde.
 
 ## Regeln im Deutschland-Modus
 
@@ -27,6 +27,7 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 - Als Ziel zählt der ganze Kreis, nicht nur die Basis.
 - Doppeltipp auf eine eigene Basis wählt alle eigenen Basen im Bild. Danach ein Ziel antippen oder von einer gewählten Basis aus ziehen.
 - Nachschub: Volle Kreise ohne Feindkontakt geben Truppen automatisch Richtung Front weiter. Das gilt für alle Parteien.
+- Hältst du mehr als 40 % der Kreise, werden die Gegner schrittweise langsamer und bekommen weniger Nachschub. So lassen sich auch die letzten Kreise erobern.
 - Die Leiste unten zeigt den Anteil der Kreise.
 
 ## Spielregeln
@@ -45,7 +46,7 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 
 ## Updates
 
-Nach Änderungen an den Dateien in `sw.js` die Zeile `const CACHE = 'bastion-v7'` hochzählen, damit das iPhone die neue Version lädt. Die App zeigt das Update beim übernächsten Start.
+Nach Änderungen an den Dateien in `sw.js` die Zeile `const CACHE = 'bastion-v8'` hochzählen, damit das iPhone die neue Version lädt. Die App zeigt das Update beim übernächsten Start.
 
 ## Kartendaten
 

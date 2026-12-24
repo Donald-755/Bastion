@@ -1,5 +1,5 @@
 // Offline-Cache. Bei Änderungen am Spiel die Versionsnummer erhöhen.
-const CACHE = 'bastion-v7';
+const CACHE = 'bastion-v8';
 const ASSETS = ['./', './index.html', './kreise.js', './manifest.json',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
