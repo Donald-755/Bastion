@@ -46,10 +46,36 @@
   .hl.win { background:var(--green); } .hl.lose { background:var(--red); color:#fff; }
   .tag { display:inline-block; background:var(--pink); color:#fff; border:3px solid var(--ink); border-radius:999px; box-shadow:3px 3px 0 var(--ink);
     padding:5px 16px; font-weight:900; font-size:15px; letter-spacing:.8px; text-transform:uppercase; }
+  .hw { position:relative; display:inline-flex; } .hw.wide { width:100%; }
+  .hw > label { position:absolute; inset:-4px; touch-action:manipulation; }
+  .hw:active > .btn:not(:disabled) { transform:translate(5px,5px); box-shadow:0 0 0 var(--ink); }
+  .hw:active > .icon, .hw:active > .chip { transform:translate(3px,3px); box-shadow:0 0 0 var(--ink); }
+  .btn, .icon, .chip { transition:transform .07s, box-shadow .07s; }
+  #hapSw { position:fixed; left:0; bottom:0; width:1px; height:1px; opacity:0; pointer-events:none; }
+  #hapLabel { position:absolute; inset:0; display:block; }
+  body.menu #hud { display:none; }
+  #startOv { background-color:rgba(255,246,229,.45); }
+  .overlay.show { animation:fade .18s ease-out; } .overlay.show .card { animation:pop .34s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes fade { from { opacity:0; } } @keyframes pop { from { transform:translateY(26px) scale(.93); } }
+  @media (prefers-reduced-motion:reduce) { .overlay.show .card { animation:none; } }
+  .face { width:38px; height:38px; flex:none; display:block; overflow:visible; }
+  .face .s { stroke:#111; stroke-width:2.5; } .face .l { stroke:#111; stroke-width:3; stroke-linecap:round; fill:none; }
+  .heads { display:grid; grid-template-columns:repeat(8,1fr); gap:5px; width:100%; } .heads .face { width:100%; height:auto; }
+  .row { display:flex; gap:10px; width:100%; justify-content:center; }
+  .chip { border:3px solid var(--ink); border-radius:999px; background:#fff; color:#777; box-shadow:3px 3px 0 var(--ink); font-family:inherit; font-size:14px; font-weight:800; line-height:1; padding:9px 13px; white-space:nowrap; }
+  .chip.on { background:var(--green); color:var(--ink); }
+  .foes { list-style:none; margin:0; padding:0; width:100%; display:flex; flex-direction:column; gap:9px; text-align:left; }
+  .foes li { display:flex; gap:11px; align-items:center; } .foes b { display:block; font-size:15px; font-weight:900; } .foes span { display:block; font-size:12.5px; line-height:1.25; color:#444; }
+  .goal { font-weight:800; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+  .stats div { border:2.5px solid var(--ink); border-radius:10px; padding:7px 4px 6px; font-size:11.5px; font-weight:700; color:#444; background:var(--paper); }
+  .stats b { display:block; font-size:21px; line-height:1.1; font-weight:900; color:var(--ink); font-variant-numeric:tabular-nums; }
+  #hist { position:static; width:100%; height:84px; border:2.5px solid var(--ink); border-radius:10px; }
+  .who { display:flex; align-items:center; gap:9px; font-size:14px; text-align:left; } .who:empty { display:none; } .who .face { width:32px; height:32px; }
   .rules { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-direction:column; gap:10px; text-align:left; }
   .rules li { position:relative; padding-left:24px; font-size:14px; line-height:1.4; color:#222; }
   .rules li::before { content:""; position:absolute; left:0; top:3px; width:11px; height:11px; border:2.5px solid var(--ink); background:var(--yellow); }
-  .rules li:nth-child(2)::before { background:#86e1f4; } .rules li:nth-child(3)::before { background:var(--green); } .rules li:nth-child(4)::before { background:var(--pink); }
+  .rules li:nth-child(2)::before { background:#86e1f4; } .rules li:nth-child(3)::before { background:var(--green); } .rules li:nth-child(4)::before { background:var(--pink); } .rules li:nth-child(5)::before { background:#a259ff; } .rules li:nth-child(6)::before { background:var(--red); }
   .btn { width:100%; padding:15px 16px; border:3px solid var(--ink); border-radius:14px; background:var(--yellow); color:var(--ink);
     font-size:18px; font-weight:900; letter-spacing:.8px; text-transform:uppercase; font-family:inherit;
     box-shadow:5px 5px 0 var(--ink); touch-action:manipulation; margin-top:2px; }
@@ -63,11 +89,13 @@
   #toast { position:absolute; left:50%; top:calc(env(safe-area-inset-top) + 70px); transform:translateX(-50%); width:max-content; max-width:86%;
     background:#fff; border:3px solid var(--ink); border-radius:10px; box-shadow:3px 3px 0 var(--ink); padding:7px 12px;
     font-size:14px; font-weight:800; text-align:center; pointer-events:none; opacity:0; transition:opacity .25s; }
-  #toast.show { opacity:1; }
+  #toast { transform:translate(-50%,-10px); transition:opacity .2s, transform .28s cubic-bezier(.2,1.6,.4,1); display:flex; align-items:center; gap:9px; }
+  #toast .face { width:30px; height:30px; } #toast.show { opacity:1; transform:translate(-50%,0); }
 </style>
 </head>
-<body>
-<canvas id="c"></canvas>
+<body class="menu">
+<input type="checkbox" switch id="hapSw" tabindex="-1" aria-hidden="true">
+<label id="hapLabel" for="hapSw"><canvas id="c"></canvas></label>
 <div id="probe"></div>
 
 <div id="hud">
@@ -83,15 +111,36 @@
 <div class="overlay show" id="startOv">
   <div class="card">
     <h1><span class="hl">Bastion</span></h1>
+    <div class="heads" id="heads"></div>
+    <button class="btn" id="startBtn">Zufallskarte<small id="rndSub"></small></button>
+    <button class="btn land" id="landBtn">Deutschland<small id="landSub"></small></button>
+    <button class="btn sec" id="rulesBtn">Spielregeln</button>
+    <div class="row"><button class="chip" data-cfg="sound">Ton</button><button class="chip" data-cfg="haptic">Haptik</button></div>
+    <div class="src">Kreisgrenzen: © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2021) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>, Daten verändert, <a href="https://sgx.geodatenzentrum.de/web_public/Datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>
+  </div>
+</div>
+
+<div class="overlay" id="rulesOv">
+  <div class="card">
+    <h1><span class="hl">Regeln</span></h1>
     <ul class="rules">
       <li>Von deiner <b>blauen</b> Basis auf ein Ziel ziehen schickt alle Truppen. Über mehrere eigene Basen wischen = gemeinsamer Angriff.</li>
       <li>Freie Fläche wischen verschiebt die Karte, zwei Finger zoomen. Der Knopf oben rechts zeigt alles.</li>
       <li>Größere Gebiete bringen mehr Truppen (1–4 Kästchen).</li>
       <li>Verteidiger sind im Vorteil, Festungen (gestrichelter Ring) besonders.</li>
+      <li>Jede Gegnerfarbe hat einen eigenen Charakter. Tippe eine gegnerische Basis an, um ihn zu sehen.</li>
+      <li>Ein rotes Ausrufezeichen heißt: Diese Basis fällt gleich. Pfeile am Rand führen dich hin.</li>
     </ul>
-    <button class="btn" id="startBtn">Zufallskarte<small id="rndSub"></small></button>
-    <button class="btn land" id="landBtn">Deutschland<small id="landSub"></small></button>
-    <div class="src">Kreisgrenzen: © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2021) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>, Daten verändert, <a href="https://sgx.geodatenzentrum.de/web_public/Datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a></div>
+    <button class="btn" id="rulesOk">Alles klar</button>
+  </div>
+</div>
+
+<div class="overlay" id="foeOv">
+  <div class="card">
+    <span class="tag" id="foeTag"></span>
+    <ul class="foes" id="foeList"></ul>
+    <div class="goal" id="foeGoal"></div>
+    <button class="btn" id="foeBtn">Los</button>
   </div>
 </div>
 
@@ -99,9 +148,10 @@
   <div class="card">
     <h1><span class="hl">Pause</span></h1>
     <button class="btn" id="resumeBtn">Weiter</button>
-    <button class="btn sec" id="restartBtn">Level neu starten</button>
+    <button class="btn sec" id="restartBtn">Neu starten</button>
     <button class="btn sec" id="menuBtn">Hauptmenü</button>
     <button class="btn sec" id="resetBtn">Fortschritt zurücksetzen</button>
+    <div class="row"><button class="chip" data-cfg="sound">Ton</button><button class="chip" data-cfg="haptic">Haptik</button></div>
   </div>
 </div>
 
@@ -109,6 +159,9 @@
   <div class="card">
     <h1><span class="hl" id="endTitle">Gewonnen</span></h1>
     <span class="tag" id="endSub"></span>
+    <div class="who" id="endWho"></div>
+    <canvas id="hist" aria-label="Gebiete im Verlauf"></canvas>
+    <div class="stats"><div><b id="stTime"></b>Dauer</div><div><b id="stSent"></b>Truppen geschickt</div><div><b id="stWon"></b>erobert</div><div><b id="stLost"></b>verloren</div></div>
     <button class="btn" id="endBtn">Weiter</button>
     <button class="btn sec" id="endMenuBtn">Hauptmenü</button>
   </div>
@@ -123,7 +176,7 @@
 let W = 1500, H = 2300;                  // Weltgröße (größer als der Bildschirm), je Modus
 const MM = 240;                          // Kartenrand außerhalb der Welt
 const INK = '#111111';
-const COLORS = ['#ffffff', '#3d7bff', '#ff4d4d', '#ffb020', '#a259ff', '#21c26b', '#ff5fa2'];
+const COLORS = ['#ffffff', '#3d7bff', '#ff4d4d', '#ffb020', '#a259ff', '#21c26b', '#ff5fa2', '#19c9c3', '#a66a3f', '#5d6b82'];
 const SIZES = [
   { r: 40, cap: 25, def: 1.15, val: 1.0 },   // klein
   { r: 50, cap: 50, def: 1.30, val: 1.7 },   // mittel
@@ -153,19 +206,52 @@ function load(k) { try { return Math.max(1, parseInt(localStorage.getItem(k), 10
 function save(k, l) { try { localStorage.setItem(k, String(l)); } catch (e) {} }
 
 // ---------- Zustand ----------
-const S = { mode: 'random', level: load(SAVE_KEY), round: load(LAND_KEY), nodes: [], units: [], orders: [], ais: [], D: null, time: 0, running: false, paused: false, over: false };
+const S = { mode: 'random', level: load(SAVE_KEY), round: load(LAND_KEY), nodes: [], units: [], orders: [], ais: [], foes: [], hitBy: [], D: null, time: 0, running: false, paused: false, over: false };
+
+// ---------- Gegner ----------
+// Jede Farbe ist ein fester Charakter mit eigenen Stärken und eigenem Verhalten. Werte sind Faktoren (1 = normal).
+// prod Nachschub · def Verteidigung · speed Marschtempo · cap Kapazität
+// think Bedenkzeit (kleiner = schneller) · margin Übermacht vor einem Angriff · acts zusätzliche Angriffe · mass zusätzliche Basen je Angriff
+// war/calm Vorliebe für Angriffe auf Gegner/neutrale Gebiete · rich/fort Vorliebe für ertragreiche Gebiete/Festungen
+// guard Verteidigungseifer · keep Anteil der Kapazität, der als Reserve bleibt · early greift dich ohne Schonzeit an
+const BASE_FOE = { prod: 1, def: 1, speed: 1, cap: 1, think: 1, margin: 1, acts: 0, mass: 0, war: 1.1, calm: 1, rich: 1, fort: 1, guard: 1, keep: 0, weak: 0, grudge: 0, early: false };
+const FOES = [null, { ...BASE_FOE, name: 'Du' },
+  { ...BASE_FOE, name: 'Brutus', trait: 'Greift sofort und pausenlos an, deckt sich kaum', think: 0.6, margin: 0.88, acts: 1, war: 2, calm: 0.8, guard: 0.35, early: true },
+  { ...BASE_FOE, name: 'Greta Gold', trait: '+30 % Nachschub, will die reichsten Gebiete', prod: 1.3, rich: 1.8, war: 0.8, keep: 0.1 },
+  { ...BASE_FOE, name: 'Viktor Plan', trait: 'Schlägt mit vielen Basen gleichzeitig zu', think: 1.1, mass: 3, margin: 1.15, war: 1.5, guard: 1.3 },
+  { ...BASE_FOE, name: 'Mauer-Mia', trait: '+30 % Verteidigung, hält jede Basis', def: 1.3, war: 0.85, guard: 3, keep: 0.2 },
+  { ...BASE_FOE, name: 'Nina Langfinger', trait: 'Schnappt sich Basen, sobald sie leer stehen', think: 0.75, weak: 2.5, war: 1.2 },
+  { ...BASE_FOE, name: 'Flitz', trait: 'Truppen marschieren 50 % schneller', speed: 1.5, think: 0.7, prod: 0.95 },
+  { ...BASE_FOE, name: 'Bodo Beton', trait: '+50 % Kapazität, liebt Festungen', cap: 1.5, fort: 2.6, prod: 1.05, think: 1.1 },
+  { ...BASE_FOE, name: 'Rita Rache', trait: 'Jagt den, der sie zuletzt angegriffen hat', grudge: 2.6, margin: 0.92, acts: 1 },
+];
+const capOf = n => n.cap * FOES[n.owner || 1].cap;
+const defOf = n => (n.owner === 0 ? 1 : n.def * FOES[n.owner].def);
+const speedOf = o => SPEED * FOES[o].speed;
+
+// Wie gern Partei p das Ziel t hätte
+function wish(p, t) {
+  const c = FOES[p];
+  let v = t.prod / 0.75 * c.rich + SIZES[t.size].val * 0.5 * c.fort;
+  if (t.owner === 0) return v * c.calm;
+  v *= c.war * (t.owner === 1 || p === 1 ? S.D.playerFocus : 1);
+  if (c.grudge && S.hitBy[p] === t.owner) v *= c.grudge;
+  if (c.weak) v *= 1 + c.weak * Math.max(0, 1 - t.count / capOf(t) * 2);
+  return v;
+}
+const inGrace = (p, t) => t.owner === 1 && S.time < S.D.grace && !FOES[p].early;
 
 function difficulty(level) {
-  const d = Math.min(1, (level - 1) / 24);
+  const d = Math.min(1, (level - 1) / 36);
   return {
     d,
-    enemies: level < 3 ? 1 : level < 5 ? 2 : level < 8 ? 3 : level < 12 ? 4 : 5,
-    think: 1.8 - 1.25 * d,          // Sekunden zwischen KI-Entscheidungen
-    maxSrc: 1 + Math.round(3 * d) + (level >= 2 ? 1 : 0),
+    enemies: level < 2 ? 2 : level < 5 ? 3 : level < 8 ? 4 : level < 12 ? 5 : level < 17 ? 6 : 7,
+    think: 1.75 - 1.15 * d,          // Sekunden zwischen KI-Entscheidungen
+    maxSrc: 2 + Math.round(3 * d),
     margin: 1.3 - 0.25 * d,         // Sicherheitsaufschlag beim Angriff
-    growMul: 1.0 + 0.2 * d,         // KI-Wachstum
+    growMul: 0.9 + 0.3 * d,         // KI-Wachstum
     startBonus: Math.round(2 + 8 * d),
-    playerFocus: 1.0 + 0.6 * d,     // wie stark die KI dich bevorzugt angreift
+    playerFocus: 0.65 + 0.8 * d,     // wie stark die KI dich bevorzugt angreift
     grace: 10 - 4 * d,              // Sekunden ohne KI-Angriff auf dich
     neutralMul: 1 + 0.8 * d,
     defendChance: 0.35 + 0.65 * d,
@@ -184,18 +270,18 @@ function genLevel(level) {
     nodes.push(n); return n;
   };
   const jit = v => v + (rng() - 0.5) * 100;
-  const mirror = D.enemies === 1;  // 1 Gegner: punktsymmetrische, faire Karte
-  const p0 = mk(jit(W / 2), H - 140, 1, 1, 20, 1);
-  if (mirror) mk(W - p0.x, H - p0.y, 1, 2, 20 + D.startBonus, 1);
-  else {
-    const SP = { tl: [0.12, 0.07], tc: [0.5, 0.05], tr: [0.88, 0.07], ml: [0.09, 0.45], mr: [0.91, 0.45] };
-    const spots = { 2: ['tl', 'tr'], 3: ['tc', 'ml', 'mr'], 4: ['tl', 'tr', 'ml', 'mr'], 5: ['tl', 'tc', 'tr', 'ml', 'mr'] }[D.enemies];
-    spots.forEach((k, i) => mk(clamp(jit(SP[k][0] * W), 90, W - 90), clamp(jit(SP[k][1] * H), 90, H - 90), 1, 2 + i, 20 + D.startBonus, 1));
-  }
+  mk(jit(W / 2), H - 140, 1, 1, 20, 1);
+  // Welche Charaktere mitspielen, hängt vom Level ab
+  const pool = FOES.map((_, i) => i).slice(2);
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  S.foes = pool.slice(0, D.enemies).sort((a, b) => a - b);
+  const SP = { tl: [0.12, 0.07], tc: [0.5, 0.05], tr: [0.88, 0.07], ml: [0.09, 0.45], mr: [0.91, 0.45], cc: [0.5, 0.42], al: [0.09, 0.34], ar: [0.91, 0.34], bl: [0.09, 0.62], br: [0.91, 0.62] };
+  const spots = { 2: ['tl', 'tr'], 3: ['tc', 'ml', 'mr'], 4: ['tl', 'tr', 'ml', 'mr'], 5: ['tl', 'tc', 'tr', 'ml', 'mr'], 6: ['tl', 'tc', 'tr', 'bl', 'br', 'cc'], 7: ['tl', 'tc', 'tr', 'al', 'ar', 'bl', 'br'] }[D.enemies];
+  spots.forEach((k, i) => mk(clamp(jit(SP[k][0] * W), 90, W - 90), clamp(jit(SP[k][1] * H), 90, H - 90), 1, S.foes[i], 20 + D.startBonus, 1));
 
   const total = Math.min(30, 12 + Math.floor(level / 2) + 2 * D.enemies);
   // Gebietsstufen festlegen und die großen zuerst platzieren, damit sie genug Platz bekommen
-  const want = Math.ceil((total - nodes.length) / (mirror ? 2 : 1));
+  const want = total - nodes.length;
   const tiers = [];
   for (let i = 0; i < want; i++) tiers.push(i < Math.max(1, Math.round(want * 0.12)) ? 3 : i < Math.round(want * 0.35) ? 2 : i < Math.round(want * 0.68) ? 1 : 0);
   for (const tier of tiers) {
@@ -209,30 +295,28 @@ function genLevel(level) {
       // große Gebiete brauchen mehr Abstand zu den Nachbarn
       const far = (x, y) => !nodes.some(n => { const d = Math.hypot(n.x - x, n.y - y); return d < (n.R + R) * 0.72 || d < n.r + r + 120; });
       if (!far(x, y)) continue;
-      if (mirror && (Math.hypot(x - W / 2, y - H / 2) < R * 0.8 || !far(W - x, H - y))) continue;
       const base = [6, 12, 22][size];
       const count = Math.min(75, Math.round(base * (0.6 + rng() * 0.8) * (0.75 + 0.17 * tier) * D.neutralMul));
       mk(x, y, size, 0, count, tier);
-      if (mirror) mk(W - x, H - y, size, 0, count, tier);
       break;
     }
   }
   return nodes;
 }
 
-function startLevel() {
+function startLevel(res) {
   setWorld('random');
   S.nodes = genLevel(S.level);
   S.units = []; S.orders = [];
-  S.ais = [];
-  for (let p = 2; p < 2 + S.D.enemies; p++) S.ais.push({ p, t: 1.5 + Math.random() });
+  S.hitBy = [];
+  S.ais = S.foes.map(p => ({ p, t: 1 + Math.random() }));
   S.running = true; S.paused = false; S.over = false; S.time = 0;
-  resetInput();
-  buildMap((Math.random() * 1e9) >>> 0, 0.62);
+  resetInput(); resetFx(); beginStats();
+  buildMap((Math.random() * 1e9) >>> 0, res || 0.62);
   const me = S.nodes.find(n => n.owner === 1);
   cam.vx = cam.vy = 0; cam.anim = null;
   cam.z = zDef; cam.x = me.x; cam.y = me.y - 180 / zDef * 0.5; clampCam();
-  lvlEl.textContent = 'Level ' + S.level;
+  LAND.hud = '';
 }
 
 // ---------- Deutschland-Modus ----------
@@ -302,12 +386,14 @@ function inCounty(c, p) {
   return ins;
 }
 
+const LT = { think: [8.5, 7], grow: [0.75, 0.45], focus: [0.4, 0.9], ease: [0.25, 0.35, 0.6, 1.6], ramp: 24 };  // Abstimmung: Startwert, Änderung bis zur höchsten Stufe
 function genLand(round) {
-  const D = S.D = difficulty(1 + (round - 1) * 3), e = Math.min(1, (round - 1) / 16);
-  D.enemies = 5; D.playerFocus = 0.55 + 0.85 * e; D.grace = 40 - 20 * e;
+  const D = S.D = difficulty(1 + (round - 1) * 2), e = Math.min(1, (round - 1) / LT.ramp);
+  D.enemies = 8; D.playerFocus = LT.focus[0] + LT.focus[1] * e; D.grace = 25 - 15 * e;
+  S.foes = FOES.map((_, i) => i).slice(2);
   // Bei so vielen Kreisen zählt vor allem das Tempo der KI
-  D.think = 6.5 - 5.2 * e;
-  D.growMul = 0.8 + 0.4 * e;
+  D.think = LT.think[0] - LT.think[1] * e;
+  D.growMul = LT.grow[0] + LT.grow[1] * e;
   D.acts = 1 + Math.round(2 * e);     // Angriffe pro Entscheidung (große Reiche bekommen mehr)
   const nodes = LAND.c.map(c => {
     // Fläche bestimmt die Produktion, kreisfreie Städte sind Festungen
@@ -317,7 +403,7 @@ function genLand(round) {
   });
   // Startkreise: ähnlich groß, zufällig verteilt, mit Abstand zueinander
   const cand = nodes.filter(n => n.tier === 2 && n.size === 1 && n.c.nb.length >= 4), starts = [];
-  for (let gap = 2200; starts.length < 6; gap -= 20) {
+  for (let gap = 1900; starts.length < 1 + S.foes.length; gap -= 20) {
     const n = cand[Math.floor(Math.random() * cand.length)];
     if (starts.every(m => dist(m, n) > gap)) starts.push(n);
   }
@@ -329,25 +415,25 @@ function startLand(resume) {
   setWorld('land');
   const sv = resume ? readLandSave() : null;
   S.nodes = genLand(S.round);
-  S.units = []; S.orders = []; S.ais = [];
-  for (let p = 2; p < 2 + S.D.enemies; p++) S.ais.push({ p, t: 1.5 + Math.random() });
+  S.units = []; S.orders = []; S.hitBy = [];
+  S.ais = S.foes.map(p => ({ p, t: 1.5 + Math.random() * 2 }));
   S.time = 0;
   if (sv) {
     S.time = sv.t;
     sv.n.forEach(([o, c], i) => { S.nodes[i].owner = o; S.nodes[i].count = c; });
     for (const [o, x, y, id] of sv.u) {
       const tg = S.nodes[id], l = Math.hypot(tg.x - x, tg.y - y) || 1;
-      S.units.push({ o, x, y, vx: (tg.x - x) / l * SPEED, vy: (tg.y - y) / l * SPEED, tg, dead: false });
+      S.units.push({ o, x, y, vx: (tg.x - x) / l * speedOf(o), vy: (tg.y - y) / l * speedOf(o), tg, dead: false });
     }
     for (const [a, b, owner, left] of sv.o) S.orders.push({ src: S.nodes[a], dst: S.nodes[b], owner, left, t: 0 });
   }
   clearLandSave();
   S.running = true; S.paused = false; S.over = false;
   resetInput();
+  resetFx(); beginStats(sv);
   LAND.own = null; LAND.dirty = true; LAND.hud = ''; LAND.supply = 2;
   const mine = S.nodes.filter(n => n.owner === 1), me = mine.reduce((a, b) => (b.count > a.count ? b : a), mine[0] || S.nodes[0]);
   cam.vx = cam.vy = 0; cam.anim = null; cam.z = zDef; cam.x = me.x; cam.y = me.y; clampCam();
-  if (!sv) toast(`Du startest in: ${me.c.name}. Erobere alle ${S.nodes.length} Kreise, um zu gewinnen. Doppeltipp auf eine Basis wählt alle eigenen im Bild.`, 7000);
 }
 
 // Eine Runde dauert länger, deshalb wird sie beim Pausieren und Verlassen der App gesichert.
@@ -355,43 +441,43 @@ function saveLand() {
   if (S.mode !== 'land' || !S.running || S.over) return;
   const r = Math.round;
   try {
-    localStorage.setItem(LAND_SAVE, JSON.stringify({ r: S.round, t: r(S.time),
+    localStorage.setItem(LAND_SAVE, JSON.stringify({ v: 2, r: S.round, t: r(S.time),
       n: S.nodes.map(n => [n.owner, r(n.count * 10) / 10]), u: S.units.map(u => [u.o, r(u.x), r(u.y), u.tg.id]),
-      o: S.orders.map(o => [o.src.id, o.dst.id, o.owner, o.left]) }));
+      o: S.orders.map(o => [o.src.id, o.dst.id, o.owner, o.left]), st: S.stat, h: S.hist, hs: S.histStep }));
   } catch (e) {}
 }
 function readLandSave() {
-  try { const v = JSON.parse(localStorage.getItem(LAND_SAVE)); return v && v.r === S.round && v.n.length === window.KREISE.kreise.length ? v : null; } catch (e) { return null; }
+  try { const v = JSON.parse(localStorage.getItem(LAND_SAVE)); return v && v.v === 2 && v.r === S.round && v.n.length === window.KREISE.kreise.length ? v : null; } catch (e) { return null; }
 }
 function clearLandSave() { try { localStorage.removeItem(LAND_SAVE); } catch (e) {} }
 
 const landCount = () => { const k = new Array(COLORS.length).fill(0); for (const n of S.nodes) k[n.owner]++; return k; };
 
-// Ab 40 % der Kreise in deiner Hand verlieren die Gegner an Tempo und Nachschub (0 = normal, 1 = am schwächsten, ab 70 %).
+// Mit wachsendem Reich verlieren die Gegner an Tempo und Nachschub (0 = normal, 1 = am schwächsten).
 // Sonst würde sich das Erobern der letzten Kreise festfahren.
-const landEase = () => clamp((LAND.share - 0.4) / 0.3, 0, 1);
+const landEase = () => clamp((LAND.share - LT.ease[0]) / LT.ease[1], 0, 1);
 
 function landHud() {
-  const t = `Runde ${S.round} · ${landCount()[1]}/${S.nodes.length}`;
+  const t = `${S.mode === 'land' ? 'Runde ' + S.round : 'Level ' + S.level} · ${landCount()[1]}/${S.nodes.length}`;
   if (t !== LAND.hud && !S.over) lvlEl.textContent = LAND.hud = t;
 }
 
 // KI für viele Gebiete: greift nur Nachbarkreise an.
 function aiThinkLand(p) {
-  const D = S.D, N = S.nodes, mine = N.filter(n => n.owner === p);
+  const D = S.D, me = FOES[p], N = S.nodes, mine = N.filter(n => n.owner === p);
   if (!mine.length) return;
   const own = new Float32Array(N.length), foe = new Float32Array(N.length), help = new Float32Array(N.length), out = new Float32Array(N.length);
   const count = (o, tg, k) => { if (o === p) own[tg.id] += k; else foe[tg.id] += k; if (o === tg.owner) help[tg.id] += k; };
   for (const u of S.units) count(u.o, u.tg, 1);
   for (const o of S.orders) { count(o.owner, o.dst, o.left); if (o.owner === p) out[o.src.id] += o.left; }
 
-  const spare = n => Math.floor(n.count - out[n.id] - Math.max(0, foe[n.id] / n.def - own[n.id]) - 1);
+  const spare = n => Math.floor(n.count - out[n.id] - Math.max(0, foe[n.id] / defOf(n) - own[n.id]) - 1 - me.keep * n.cap);
   const send = (a, b, k) => { k = Math.floor(k); if (k < 1) return; order(a, b, k, p); out[a.id] += k; own[b.id] += k; };
-  let acts = Math.min(D.acts, 1 + Math.floor(mine.length / 6)) + Math.floor(mine.length / 40 * (1 - landEase()));
+  let acts = Math.min(D.acts, 1 + Math.floor(mine.length / 6)) + me.acts + Math.floor(mine.length / 40 * (1 - landEase()));
 
   // 1) Bedrohte Kreise verstärken
-  if (Math.random() < D.defendChance) for (const n of mine) {
-    let need = Math.ceil(foe[n.id] / n.def - own[n.id] - n.count + 3);
+  if (Math.random() < D.defendChance * me.guard) for (const n of mine) {
+    let need = Math.ceil(foe[n.id] / defOf(n) - own[n.id] - n.count + 3);
     if (foe[n.id] === 0 || need <= 3) continue;
     for (const i of n.c.nb) {
       const h = N[i];
@@ -406,20 +492,19 @@ function aiThinkLand(p) {
   const tried = new Set(), plans = [];
   for (const m of mine) for (const i of m.c.nb) {
     const t = N[i];
-    if (t.owner === p || tried.has(i) || (t.owner === 1 && S.time < D.grace)) continue;
+    if (t.owner === p || tried.has(i) || inGrace(p, t)) continue;
     tried.add(i);
     const src = t.c.nb.map(j => N[j]).filter(n => n.owner === p);
-    const eta = Math.max(...src.map(n => dist(n, t))) / SPEED + 0.6;
-    let need = t.owner === 0 ? t.count + (foe[i]) * 0.5 + 1 : (t.count + growOf(t) * eta + help[i]) * t.def + 2;
-    need = Math.ceil(need * D.margin - own[i]);
+    const eta = Math.max(...src.map(n => dist(n, t))) / speedOf(p) + 0.6;
+    let need = t.owner === 0 ? t.count + (foe[i]) * 0.5 + 1 : (t.count + growOf(t) * eta + help[i]) * defOf(t) + 2;
+    need = Math.ceil(need * Math.max(1, D.margin * me.margin) - own[i]);
     if (need <= 0) continue;
-    const value = (t.prod / 0.75 + SIZES[t.size].val * 0.5) * (t.owner === 0 ? 1 : t.owner === 1 ? D.playerFocus : 1.1);
-    plans.push({ t, src, need, score: value / (need + 5) });
+    plans.push({ t, src, need, score: wish(p, t) / (need + 5) });
   }
   plans.sort((a, b) => b.score - a.score);
   for (const { t, src, need } of plans) {
     if (acts <= 0) break;
-    const from = src.map(n => ({ n, a: spare(n) })).filter(o => o.a >= 2).sort((a, b) => b.a - a.a).slice(0, D.maxSrc + 1);
+    const from = src.map(n => ({ n, a: spare(n) })).filter(o => o.a >= 2).sort((a, b) => b.a - a.a).slice(0, D.maxSrc + 1 + me.mass);
     if (from.reduce((s, o) => s + o.a, 0) < need) continue;
     let rem = need;
     for (const o of from) { if (rem <= 0) break; const k = Math.min(o.a, rem); send(o.n, t, k); rem -= k; }
@@ -440,13 +525,13 @@ function supplyLand() {
     q = nx;
   }
   for (const n of N) {
-    if (depth[n.id] < 1 || n.count < n.cap * 0.95 || busy.has(n)) continue;
+    if (depth[n.id] < 1 || n.count < capOf(n) * 0.95 || busy.has(n)) continue;
     let to = null, tf = 0.8;
     for (const i of n.c.nb) {
-      const m = N[i], f = (m.count + come[i]) / m.cap;
+      const m = N[i], f = (m.count + come[i]) / capOf(m);
       if (m.owner === n.owner && depth[i] < depth[n.id] && f < tf) { to = m; tf = f; }
     }
-    if (to) { const k = Math.floor(Math.min(n.count * 0.7, to.cap - to.count - come[to.id])); order(n, to, k, n.owner); come[to.id] += k; }
+    if (to) { const k = Math.floor(Math.min(n.count * 0.7, capOf(to) - to.count - come[to.id])); order(n, to, k, n.owner); come[to.id] += k; }
   }
 }
 
@@ -527,18 +612,196 @@ function emit(o, k) {
     const sx = s.x + ux * s.r * 0.9 + px * off, sy = s.y + uy * s.r * 0.9 + py * off;
     const ex = t.x + px * off * 0.4, ey = t.y + py * off * 0.4;
     const l = Math.hypot(ex - sx, ey - sy) || 1;
-    S.units.push({ o: o.owner, x: sx, y: sy, vx: (ex - sx) / l * SPEED, vy: (ey - sy) / l * SPEED, tg: t, dead: false });
+    S.units.push({ o: o.owner, x: sx, y: sy, vx: (ex - sx) / l * speedOf(o.owner), vy: (ey - sy) / l * speedOf(o.owner), tg: t, dead: false });
   }
 }
 
 function arrive(u, n) {
   if (n.owner === u.o) { n.count += 1; return; }
-  const def = n.owner === 0 ? 1 : n.def;
+  const def = defOf(n);
+  S.hitBy[n.owner] = u.o;
   n.count -= 1 / def;
-  if (n.count < 0) { n.owner = u.o; n.count = -n.count * def; }
+  if (n.count < 0) { const old = n.owner; n.owner = u.o; n.count = -n.count * def; onCapture(n, old); }
 }
 
-const growOf = n => n.prod * (n.owner >= 2 ? S.D.growMul * (S.mode === 'land' ? 1 - 0.65 * landEase() : 1) : 1);
+const growOf = n => n.prod * FOES[n.owner].prod * (n.owner >= 2 ? S.D.growMul * (S.mode === 'land' ? 1 - LT.ease[2] * landEase() : 1) : 1);
+
+// ---------- Einstellungen, Haptik, Ton ----------
+const CFG = { sound: true, haptic: true };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem('bastion.cfg')) || {}); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem('bastion.cfg', JSON.stringify(CFG)); } catch (e) {} };
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// iPhone: Safari kennt keine Vibrations-Schnittstelle. Einen Impuls gibt nur der System-Schalter (<input switch>).
+//  - Echte Tipps: Spielfeld und Knöpfe liegen unter einem <label> dieses Schalters (alle iOS-Versionen ab 18).
+//  - Beim Ziehen und bei Ereignissen: Schalter per Skript, das lässt iOS nur bis 26.4 zu.
+// Android: navigator.vibrate mit Mustern.
+const HAP = { select: 8, send: 14, capture: [12, 30, 18], lost: [40, 40, 40], win: [20, 60, 20, 60, 60], lose: [120, 60, 120] };
+const isIOS = !navigator.vibrate;
+let tapTick = false;      // soll der gerade laufende Tipp einen Impuls auslösen?
+function haptic(kind, fromTap) {
+  if (!CFG.haptic || S.demo) return;
+  if (!isIOS) { try { navigator.vibrate(HAP[kind]); } catch (e) {} return; }
+  if (fromTap) { tapTick = true; return; }
+  if (navigator.userActivation && !navigator.userActivation.isActive) return;
+  hapLabel.click();
+}
+const hapLabel = document.getElementById('hapLabel');
+
+let AC = null, master = null;
+const lastSnd = {};
+function unlockAudio() {
+  if (!CFG.sound) return;
+  if (!AC) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+    AC = new C(); master = AC.createGain(); master.gain.value = 0.32;
+    const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
+  }
+  if (AC.state !== 'running') AC.resume().catch(() => {});
+}
+function tone(f0, f1, dur, type, vol, at) {
+  const t = AC.currentTime + (at || 0), o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+const SOUNDS = {
+  ui: () => tone(520, 700, 0.07, 'triangle', 0.35),
+  select: () => tone(660, 880, 0.08, 'triangle', 0.4),
+  send: () => { tone(260, 520, 0.14, 'triangle', 0.5); tone(130, 200, 0.12, 'sine', 0.4); },
+  capture: () => { tone(523, 540, 0.11, 'triangle', 0.5); tone(784, 800, 0.16, 'triangle', 0.5, 0.07); },
+  lost: () => { tone(300, 150, 0.22, 'square', 0.16); tone(150, 80, 0.25, 'sine', 0.5); },
+  out: () => [392, 523, 659].forEach((f, i) => tone(f, f, 0.18, 'triangle', 0.45, i * 0.08)),
+  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, f, 0.24, 'triangle', 0.5, i * 0.12)),
+  lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.97, 0.32, 'triangle', 0.45, i * 0.17)),
+};
+function sound(k) {
+  if (!CFG.sound || !AC || AC.state !== 'running' || S.demo) return;
+  const now = performance.now(); if (now - (lastSnd[k] || 0) < 90) return;
+  lastSnd[k] = now; SOUNDS[k]();
+}
+document.addEventListener('pointerdown', unlockAudio, true);
+document.addEventListener('pointerup', unlockAudio, true);
+
+// ---------- Porträts ----------
+const FACE = {
+  1: '<circle cx="14" cy="19" r="3"/><circle cx="26" cy="19" r="3"/><path d="M13 27q7 6 14 0" class="l"/>',
+  2: '<path d="M8 12l9 5M32 12l-9 5" class="l"/><circle cx="14" cy="20" r="2.6"/><circle cx="26" cy="20" r="2.6"/><rect x="11" y="25" width="18" height="7" rx="1.5" fill="#fff" class="s"/><path d="M17 25v7M23 25v7" class="s"/>',
+  3: '<circle cx="13.500" cy="18" r="5" fill="#fff" class="s"/><circle cx="26.500" cy="18" r="5" fill="#fff" class="s"/><path d="M18.500 18h3" class="s"/><circle cx="14" cy="18.500" r="1.800"/><circle cx="27" cy="18.500" r="1.800"/><path d="M13 27q8 6 15 -1" class="l"/>',
+  4: '<path d="M9 12h9M22 14h9" class="l"/><circle cx="13" cy="19" r="2.400"/><circle cx="26" cy="19" r="5.500" fill="#fff" class="s"/><circle cx="26" cy="19" r="2.200"/><path d="M29 24l1 10" class="s"/><path d="M13 29h11" class="l"/>',
+  5: '<path d="M4 13h32M13 4v9M27 4v9M20 13v0" class="s"/><rect x="10" y="17" width="6" height="6"/><rect x="24" y="17" width="6" height="6"/><path d="M12 30h16" class="l"/>',
+  6: '<rect x="3" y="13" width="34" height="11"/><circle cx="14" cy="18.500" r="3" fill="#fff"/><circle cx="26" cy="18.500" r="3" fill="#fff"/><circle cx="15" cy="18.500" r="1.300"/><circle cx="27" cy="18.500" r="1.300"/><path d="M15 30q8 1 11 -3" class="l"/>',
+  7: '<path d="M22 2l-7 9h6l-4 8" fill="none" class="l" style="stroke:#fff"/><path d="M8 20h8M24 20h8" class="l"/><circle cx="13" cy="22.500" r="2"/><circle cx="27" cy="22.500" r="2"/><path d="M12 30h12l4 -2" class="l"/>',
+  8: '<path d="M7 14q0-9 13-9t13 9z" fill="#ffd23f" class="s"/><path d="M4 14h32" class="l"/><circle cx="14" cy="20.500" r="2.500"/><circle cx="26" cy="20.500" r="2.500"/><path d="M12 28q8 5 16 0" class="l"/>',
+  9: '<path d="M9 14l8 3M31 14l-8 3" class="l"/><circle cx="14" cy="21" r="2.600"/><path d="M23 18l6 6M29 18l-6 6" class="l"/><path d="M12 32q8 -7 16 0" class="l"/>',
+};
+const face = o => `<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><rect x="1.5" y="1.5" width="37" height="37" rx="9" fill="${COLORS[o]}" class="s"/>${FACE[o]}</svg>`;
+
+// ---------- Effekte ----------
+const FX = { list: [], bits: [], pop: new Map(), shake: 0 };
+const bitColors = ['#ffd23f', '#ff5fa2', '#3d7bff', '#2ed47a', '#ff4d4d', '#ffffff'];
+function resetFx() { FX.list = []; FX.bits = []; FX.pop.clear(); FX.shake = 0; }
+
+function onCapture(n, old) {
+  const mine = n.owner === 1, lost = old === 1;
+  if (S.stat) { if (mine) S.stat.won++; if (lost) S.stat.lost++; }
+  const s = toScreen(n), seen = s.x > -40 && s.x < cw + 40 && s.y > -40 && s.y < ch + 40;
+  if (seen && FX.list.length < 40) {
+    FX.pop.set(n, 0);
+    FX.list.push({ n, t: 0, col: COLORS[n.owner], a: Math.random() * 6 });
+  }
+  if (mine) { sound('capture'); haptic('capture'); }
+  else if (lost) { sound('lost'); haptic('lost'); if (seen && !calm) FX.shake = 1; }
+}
+
+function confetti() {
+  if (calm) return;
+  for (let i = 0; i < 110; i++) FX.bits.push({ x: cw / 2 + (Math.random() - 0.5) * cw * 0.5, y: ch * 0.42, vx: (Math.random() - 0.5) * 620, vy: -260 - Math.random() * 520,
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, s: 7 + Math.random() * 7, c: bitColors[i % bitColors.length] });
+}
+
+function updateFx(dt) {
+  for (const e of FX.list) e.t += dt * 1.9;
+  FX.list = FX.list.filter(e => e.t < 1);
+  for (const [n, t] of FX.pop) if (t > 1) FX.pop.delete(n); else FX.pop.set(n, t + dt * 2.6);
+  for (const b of FX.bits) { b.vy += 900 * dt; b.vx *= 1 - 0.8 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt; }
+  FX.bits = FX.bits.filter(b => b.y < ch + 30);
+  FX.shake = Math.max(0, FX.shake - dt * 4);
+}
+// Federnder Größensprung nach einer Eroberung
+const popScale = n => { const t = FX.pop.get(n); return t === undefined || calm ? 1 : 1 + 0.38 * Math.exp(-4.5 * t) * Math.cos(t * 13); };
+
+function drawCaptures(f) {
+  for (const { n, t, col, a } of FX.list) {
+    const q = 1 - (1 - t) ** 3;
+    ring(n.x, n.y, n.r + 100 * f * q); ctx.globalAlpha = 1 - t;
+    ctx.strokeStyle = INK; ctx.lineWidth = 13 * f * (1 - t) + 1; ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 7 * f * (1 - t) + 0.5; ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (calm) continue;
+    for (let i = 0; i < 8; i++) {
+      const w = a + i * Math.PI / 4, d = n.r + 85 * f * q, s = 13 * f * (1 - t);
+      ctx.save(); ctx.translate(n.x + Math.cos(w) * d, n.y + Math.sin(w) * d); ctx.rotate(w + t * 4);
+      ctx.fillStyle = i % 2 ? '#ffd23f' : col; ctx.strokeStyle = INK; ctx.lineWidth = 2.5 * f;
+      ctx.fillRect(-s / 2, -s / 2, s, s); ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.restore();
+    }
+  }
+}
+function drawBits() {
+  for (const b of FX.bits) {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+    ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s); ctx.strokeRect(-b.s / 2, -b.s / 2, b.s, b.s); ctx.restore();
+  }
+}
+
+// ---------- Warnungen, Verlauf, ausgeschiedene Gegner ----------
+const WATCH = { t: 0, danger: [], edge: [], alive: new Set() };
+function watch(dt) {
+  if ((WATCH.t -= dt) > 0) return;
+  WATCH.t = 0.3;
+  const foe = new Map();
+  for (const u of S.units) if (u.o !== 1 && u.tg.owner === 1) foe.set(u.tg, (foe.get(u.tg) || 0) + 1);
+  for (const o of S.orders) if (o.owner !== 1 && o.dst.owner === 1) foe.set(o.dst, (foe.get(o.dst) || 0) + o.left);
+  WATCH.danger = [...foe].filter(([n, k]) => k / defOf(n) > n.count * 0.75).map(([n]) => n);
+  const alive = aliveOwners();
+  for (const o of WATCH.alive) if (!alive.has(o) && o > 1) { toast(face(o) + `<span><b>${FOES[o].name}</b> ist besiegt!</span>`, 3200, true); sound('out'); }
+  WATCH.alive = alive;
+  if (S.time >= S.histT) {
+    S.hist.push(landCount()); S.histT = S.time + S.histStep;
+    if (S.hist.length > 160) { S.hist = S.hist.filter((_, i) => i % 2 === 0); S.histStep *= 2; }
+  }
+}
+function beginStats(sv) {
+  S.stat = (sv && sv.st) || { won: 0, lost: 0, sent: 0 };
+  S.hist = (sv && sv.h) || [landCount()]; S.histStep = (sv && sv.hs) || 2; S.histT = S.time + S.histStep;
+  WATCH.t = 0; WATCH.danger = []; WATCH.edge = []; WATCH.alive = aliveOwners();
+}
+
+function drawDanger(z, f, bases) {   // Ausrufezeichen an bedrohten Basen im Bild
+  WATCH.edge = [];
+  const pulse = 1 + (calm ? 0 : 0.12 * Math.sin(performance.now() / 110));
+  for (const n of WATCH.danger) {
+    if (n.owner !== 1) continue;
+    const s = toScreen(n), top = safe.t + 74, bot = ch - safe.b - 48;
+    if (s.x > 0 && s.x < cw && s.y > top - 20 && s.y < bot + 20) {
+      if (!bases) continue;
+      const r = 21 * f * pulse, x = n.x + n.r * 0.85, y = n.y - n.r * 0.95;
+      ring(x, y, r); ctx.fillStyle = '#ff4d4d'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 4 * f; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${r * 1.5}px -apple-system, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', x, y + r * 0.06);
+    } else if (WATCH.edge.length < 5) {
+      const e = { x: clamp(s.x, 26, cw - 26), y: clamp(s.y, top, bot), n };
+      if (!WATCH.edge.some(o => Math.hypot(o.x - e.x, o.y - e.y) < 40)) WATCH.edge.push(e);
+    }
+  }
+}
+function drawEdge() {               // Pfeile zu bedrohten Basen außerhalb des Bildes, antippbar
+  for (const e of WATCH.edge) {
+    const s = toScreen(e.n), w = Math.atan2(s.y - e.y, s.x - e.x);
+    for (const [d, c] of [[3, INK], [0, '#ff4d4d']]) {
+      ctx.save(); ctx.translate(e.x + d, e.y + d); ctx.rotate(w); ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -14); ctx.lineTo(-4, 0); ctx.lineTo(-10, 14); ctx.closePath();
+      ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    }
+  }
+}
 
 // ---------- Simulation ----------
 const grid = new Map();
@@ -547,8 +810,9 @@ function step(dt) {
   if (S.mode === 'land') LAND.share = landCount()[1] / S.nodes.length;
   for (const n of S.nodes) {
     if (n.owner === 0) continue;
-    if (n.count < n.cap) n.count = Math.min(n.cap, n.count + growOf(n) * dt);
-    else if (n.count > n.cap) n.count = Math.max(n.cap, n.count - 1.5 * dt);
+    const cap = capOf(n);
+    if (n.count < cap) n.count = Math.min(cap, n.count + growOf(n) * dt);
+    else if (n.count > cap) n.count = Math.max(cap, n.count - 1.5 * dt);
   }
   for (const o of S.orders) {
     o.t -= dt;
@@ -580,7 +844,7 @@ function step(dt) {
   S.units = S.units.filter(u => !u.dead);
   for (const ai of S.ais) {
     ai.t -= dt;
-    if (ai.t <= 0) { (S.mode === 'land' ? aiThinkLand : aiThink)(ai.p); ai.t = S.D.think * (0.7 + 0.6 * Math.random()) * (S.mode === 'land' ? 1 + 2 * landEase() : 1); }
+    if (ai.t <= 0) { (S.mode === 'land' ? aiThinkLand : aiThink)(ai.p); ai.t = S.D.think * FOES[ai.p].think * (0.7 + 0.6 * Math.random()) * (S.mode === 'land' ? 1 + LT.ease[3] * landEase() : 1); }
   }
   if (S.mode === 'land' && (LAND.supply -= dt) <= 0) { supplyLand(); LAND.supply = 2; }
   checkEnd();
@@ -616,18 +880,20 @@ function incomingMap() {
 }
 
 function aiThink(p) {
-  const D = S.D;
+  const D = S.D, me = FOES[p];
   const mine = S.nodes.filter(n => n.owner === p);
   if (mine.length === 0) return;
   const inc = incomingMap();
   const incOf = (n, pred) => { let s = 0; const e = inc.get(n.id); if (e) for (const [o, c] of e) if (pred(o)) s += c; return s; };
 
   const threat = new Map();
-  for (const n of mine) threat.set(n.id, incOf(n, o => o !== p) / n.def - incOf(n, o => o === p));
-  const spare = n => Math.floor(n.count - Math.max(0, threat.get(n.id)) - 1);
+  for (const n of mine) threat.set(n.id, incOf(n, o => o !== p) / defOf(n) - incOf(n, o => o === p));
+  const out = new Map();  // schon verplante Truppen
+  for (const o of S.orders) if (o.owner === p) out.set(o.src.id, (out.get(o.src.id) || 0) + o.left);
+  const spare = n => Math.floor(n.count - (out.get(n.id) || 0) - Math.max(0, threat.get(n.id)) - 1 - me.keep * n.cap);
 
   // 1) Verteidigen
-  if (Math.random() < D.defendChance) {
+  if (Math.random() < D.defendChance * me.guard) {
     const endangered = mine.filter(n => threat.get(n.id) > n.count).sort((a, b) => b.cap - a.cap);
     for (const n of endangered) {
       let need = Math.ceil(threat.get(n.id) - n.count + 3);
@@ -644,22 +910,21 @@ function aiThink(p) {
   // 2) Angreifen
   let best = null;
   for (const t of S.nodes) {
-    if (t.owner === p || (t.owner === 1 && S.time < D.grace)) continue;
+    if (t.owner === p || inGrace(p, t)) continue;
     const srcs = mine.map(s => ({ s, d: dist(s, t), a: spare(s) }))
-      .filter(o => o.a >= 3).sort((a, b) => a.d - b.d).slice(0, D.maxSrc);
+      .filter(o => o.a >= 3).sort((a, b) => a.d - b.d).slice(0, D.maxSrc + me.mass);
     if (!srcs.length) continue;
-    const eta = srcs[srcs.length - 1].d / SPEED + 0.6;
+    const eta = srcs[srcs.length - 1].d / speedOf(p) + 0.6;
     let need;
     if (t.owner === 0) need = t.count + incOf(t, o => o !== p) * 0.5 + 1;
-    else need = (t.count + (t.count < t.cap ? growOf(t) * eta : 0) + incOf(t, o => o === t.owner)) * t.def + 2;
-    need = need * D.margin - incOf(t, o => o === p);
+    else need = (t.count + (t.count < capOf(t) ? growOf(t) * eta : 0) + incOf(t, o => o === t.owner)) * defOf(t) + 2;
+    need = need * Math.max(1, D.margin * me.margin) - incOf(t, o => o === p);
     if (need <= 0) continue;
     let sum = 0; const used = [];
     for (const o of srcs) { used.push(o); sum += o.a; if (sum >= need) break; }
     if (sum < need) continue;
     const avgD = used.reduce((a, o) => a + o.d, 0) / used.length;
-    const value = (t.prod / 0.75 + SIZES[t.size].val * 0.5) * (t.owner === 0 ? 1 : (t.owner === 1 || p === 1) ? D.playerFocus : 0.95);
-    const score = value * 10 / (need + avgD * 0.03 + 4);
+    const score = wish(p, t) * 10 / (need + avgD * 0.03 + 4);
     if (!best || score > best.score) best = { t, used, need, score };
   }
   if (best) {
@@ -677,7 +942,7 @@ function aiThink(p) {
   if (!hostile.length || mine.length < 2) return;
   const fd = n => Math.min(...hostile.map(h => dist(h, n)));
   const front = mine.reduce((a, b) => (fd(a) <= fd(b) ? a : b));
-  for (const n of mine) if (n !== front && n.count >= n.cap * 0.95) order(n, front, Math.floor(n.count * 0.6), p);
+  for (const n of mine) if (n !== front && n.count >= capOf(n) * 0.95) order(n, front, Math.floor(n.count * 0.6), p);
 }
 
 // ---------- Bildschirm & Kamera ----------
@@ -899,6 +1164,7 @@ function highlight(n) {  // gelber Auswahlring mit schwarzem Rand
   ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 6 * f; ctx.stroke();
 }
 
+const BAR = { v: null, nodes: null };
 function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const land = S.mode === 'land', dp = MAP.pal.deep;
@@ -906,7 +1172,8 @@ function draw() {
   ctx.fillRect(0, 0, cw, ch);
 
   const z = cam.z;
-  ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (cw / 2 - cam.x * z), dpr * (ch / 2 - cam.y * z));
+  const jx = FX.shake * 5 * Math.sin(performance.now() / 16), jy = FX.shake * 4 * Math.cos(performance.now() / 13);  // kurzes Wackeln bei Verlust
+  ctx.setTransform(dpr * z, 0, 0, dpr * z, dpr * (cw / 2 - cam.x * z + jx), dpr * (ch / 2 - cam.y * z + jy));
   if (land) drawLand(z);
   else if (MAP.seed !== null) {
     ctx.imageSmoothingEnabled = true;
@@ -928,14 +1195,14 @@ function draw() {
         ctx.lineJoin = 'round';
         ctx.strokeStyle = INK; ctx.lineWidth = 11; ctx.stroke(tgt.c.path); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 5; ctx.stroke(tgt.c.path);
       }
-      ctx.lineCap = 'butt'; ctx.setLineDash([18 * f, 12 * f]);
+      ctx.lineCap = 'butt'; ctx.setLineDash([18 * f, 12 * f]); ctx.lineDashOffset = calm ? 0 : -performance.now() / 14 * f % (30 * f);
       for (const s of sel) {
         const ex = tgt ? tgt.x : input.drag.p.x, ey = tgt ? tgt.y : input.drag.p.y;
         ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(ex, ey);
         ctx.strokeStyle = INK; ctx.lineWidth = 11 * f; ctx.stroke();
         ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 5 * f; ctx.stroke();
       }
-      ctx.setLineDash([]);
+      ctx.setLineDash([]); ctx.lineDashOffset = 0;
     }
 
     // harte Schatten
@@ -950,19 +1217,21 @@ function draw() {
 
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const n of nodes) {
+      const ps = popScale(n);
+      if (ps !== 1) { ctx.save(); ctx.translate(n.x, n.y); ctx.scale(ps, ps); ctx.translate(-n.x, -n.y); }
       if (n.size === 2) {  // Festung: gestrichelter Ring
         ctx.setLineDash([10 * f, 8 * f]); ring(n.x, n.y, n.r + 19 * f);
         ctx.strokeStyle = INK; ctx.lineWidth = 5 * f; ctx.stroke(); ctx.setLineDash([]);
       }
       if (n.owner > 0) {  // Füllstand
-        const q = Math.min(1, n.count / n.cap);
+        const q = Math.min(1, n.count / capOf(n));
         ctx.beginPath(); ctx.arc(n.x, n.y, n.r + 9 * f, -Math.PI / 2, -Math.PI / 2 + q * Math.PI * 2);
         ctx.strokeStyle = INK; ctx.lineWidth = 6 * f; ctx.lineCap = 'butt'; ctx.stroke();
       }
       ring(n.x, n.y, n.r);
       ctx.fillStyle = COLORS[n.owner]; ctx.fill();
       ctx.strokeStyle = INK; ctx.lineWidth = 5 * f; ctx.stroke();
-      if (n.r * z < 6.5) continue;  // zu klein zum Lesen
+      if (n.r * z < 6.5) { if (ps !== 1) ctx.restore(); continue; }  // zu klein zum Lesen
 
       const fs = Math.round(n.r * (land ? 0.86 : 0.74)), ty = n.y - n.r * 0.12, txt = String(Math.floor(n.count));
       ctx.font = `900 ${fs}px -apple-system, system-ui, sans-serif`;
@@ -974,6 +1243,7 @@ function draw() {
       const x0 = n.x - (k * q + (k - 1) * gap) / 2;
       ctx.fillStyle = INK;
       for (let i = 0; i < k; i++) ctx.fillRect(x0 + i * (q + gap), py - q / 2, q, q);
+      if (ps !== 1) ctx.restore();
     }
     if (land) drawNames(nodes, z);
 
@@ -992,17 +1262,23 @@ function draw() {
       if (bases) { ctx.strokeStyle = INK; ctx.lineWidth = 3.5 * f; ctx.stroke(); ctx.fillStyle = COLORS[o]; } else ctx.fillStyle = INK;
       ctx.fill();
     }
+    if (bases) drawCaptures(f);
+    if (!S.demo) drawDanger(z, f, bases);
   }
 
   // Kräfteleiste unten
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (!S.nodes.length) return;
+  if (!S.nodes.length || S.demo) return;
+  if (S.running) drawEdge();
   const str = new Array(COLORS.length).fill(0);
   if (land) landCount().forEach((k, o) => { str[o] = k; });   // Deutschland: Anteil der Kreise
   else {
     for (const n of S.nodes) if (n.owner > 0) str[n.owner] += n.count;
     for (const u of S.units) str[u.o] += 1;
   }
+  // Leiste gleitet weich auf neue Werte
+  if (!BAR.v || BAR.nodes !== S.nodes) { BAR.v = str.slice(); BAR.nodes = S.nodes; }
+  for (let i = 0; i < str.length; i++) { BAR.v[i] += (str[i] - BAR.v[i]) * 0.12; str[i] = BAR.v[i] < 0.05 ? 0 : BAR.v[i]; }
   const tot = str.reduce((a, b) => a + b, 0);
   if (tot > 0) {
     const bx = 16 + safe.l, bw = cw - 32 - safe.l - safe.r - 3, bh = 14, by = ch - safe.b - bh - 12;
@@ -1018,6 +1294,7 @@ function draw() {
     }
     ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.strokeRect(bx, by, bw, bh);
   }
+  drawBits();
 }
 
 // ---------- Eingabe ----------
@@ -1039,8 +1316,10 @@ function hitNode(p, extra) {
 }
 const hitBase = p => (S.mode === 'land' ? (cam.z < Z_PLAY ? null : hitNode(p, 12)) : hitNode(p, BASE_PAD));
 const hitSweep = p => hitNode(p, S.mode === 'land' ? 4 : 0);
-function playerSend(srcs, t) {
-  for (const s of srcs) if (s !== t && s.owner === 1) order(s, t, s.count, 1);
+function playerSend(srcs, t, fromTap) {
+  let k = 0;
+  for (const s of srcs) if (s !== t && s.owner === 1) { k += Math.floor(s.count); order(s, t, s.count, 1); }
+  if (k) { S.stat.sent += k; sound('send'); haptic('send', fromTap); }
 }
 const canPlay = () => S.running && !S.paused && !S.over;
 function pinchInfo() {
@@ -1052,7 +1331,7 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
   input.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  cam.anim = null; cam.vx = cam.vy = 0;
+  tapTick = false; cam.anim = null; cam.vx = cam.vy = 0;
   if (input.ptrs.size === 2) {
     input.drag = null; input.pan = null;
     const pi = pinchInfo();
@@ -1086,7 +1365,7 @@ cv.addEventListener('pointermove', e => {
     d.p = toWorldXY(d.sx, d.sy);
     if (!d.moved && Math.hypot(d.sx - d.start.x, d.sy - d.start.y) > 8) d.moved = true;
     const n = hitSweep(d.p);
-    if (n && n.owner === 1 && !d.sel.includes(n)) d.sel.push(n);
+    if (n && n.owner === 1 && !d.sel.includes(n)) { d.sel.push(n); sound('select'); haptic('select'); }
     return;
   }
   const pn = input.pan;
@@ -1107,18 +1386,24 @@ function tapBase(n) {
   input.lastTap = null;
   if (S.mode === 'land' && lt && lt.n === n && now - lt.t < 350) {  // Doppeltipp: alle eigenen Basen im Bild
     input.tap = S.nodes.filter(m => { if (m.owner !== 1) return false; const q = toScreen(m); return q.x > 0 && q.x < cw && q.y > 0 && q.y < ch; });
+    sound('select'); haptic('select', true);
     return;
   }
-  if (input.tap.includes(n)) input.tap = [];
-  else if (input.tap.length) { playerSend(input.tap, n); input.tap = []; }
-  else { input.tap = [n]; input.lastTap = { n, t: now }; }
+  if (input.tap.includes(n)) { input.tap = []; haptic('select', true); }
+  else if (input.tap.length) { playerSend(input.tap, n, true); input.tap = []; }
+  else { input.tap = [n]; input.lastTap = { n, t: now }; sound('select'); haptic('select', true); }
 }
 function tapMap(p) {
   if (!canPlay()) return;
+  const sp = toScreen(p), ed = WATCH.edge.find(e => Math.hypot(e.x - sp.x, e.y - sp.y) < 26);
+  if (ed) { cam.anim = { z: Math.max(cam.z, zDef), x: ed.n.x, y: ed.n.y }; haptic('select', true); return; }
   if (S.mode === 'land' && cam.z < Z_PLAY) { cam.anim = { z: zDef, x: p.x, y: p.y }; return; }  // Übersicht: hinzoomen
-  if (!input.tap.length) return;
   const t = hitNode(p);
-  if (t) playerSend(input.tap, t);
+  if (!input.tap.length) {  // ohne Auswahl: Gegner vorstellen
+    if (t && t.owner > 1) { toast(face(t.owner) + `<span><b>${FOES[t.owner].name}</b><br>${FOES[t.owner].trait}</span>`, 2600, true); haptic('select', true); }
+    return;
+  }
+  if (t) playerSend(input.tap, t, true);
   input.tap = [];
 }
 function pointerEnd(e, cancelled) {
@@ -1163,7 +1448,7 @@ function updateCamera(dt) {
       cam.x += mx * sp; cam.y += my * sp; clampCam();
       d.p = toWorldXY(d.sx, d.sy);
       const n = hitSweep(d.p);
-      if (n && n.owner === 1 && !d.sel.includes(n)) d.sel.push(n);
+      if (n && n.owner === 1 && !d.sel.includes(n)) { d.sel.push(n); sound('select'); haptic('select'); }
     }
   }
   // Schwung nach dem Wischen
@@ -1206,63 +1491,131 @@ const show = (id, on) => $(id).classList.toggle('show', on);
 
 function menuLabels() {
   $('rndSub').textContent = `Level ${S.level}`;
-  $('landSub').textContent = readLandSave() ? `Runde ${S.round} fortsetzen` : `Runde ${S.round} · erobere alle 401 Kreise`;
+  $('landSub').textContent = readLandSave() ? `Runde ${S.round} fortsetzen` : `Runde ${S.round} · 401 Kreise, 8 Gegner`;
   if (!window.KREISE) { $('landSub').textContent = 'Datei kreise.js fehlt'; $('landBtn').disabled = true; }
-  lvlEl.textContent = 'Bastion';
 }
 
 let toastT = 0;
-function toast(txt, ms) {
-  $('toast').textContent = txt; $('toast').classList.add('show');
+function toast(txt, ms, html) {
+  if (html) $('toast').innerHTML = txt; else $('toast').textContent = txt;
+  $('toast').classList.add('show');
   clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), ms);
 }
 
+const clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function drawHistory() {   // Gebiete im Verlauf der Runde als gestapelte Flächen
+  const c = $('hist'), g = c.getContext('2d'), w = c.width = 660, h = c.height = 200, H2 = S.hist, m = Math.max(1, H2.length - 1);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  const base = new Array(H2.length).fill(0);
+  for (let o = 1; o < COLORS.length; o++) {
+    if (!H2.some(k => k[o])) continue;
+    g.beginPath(); g.moveTo(0, h - base[0] * h);
+    for (let i = 0; i < H2.length; i++) g.lineTo(i / m * w, h - base[i] * h);
+    for (let i = H2.length - 1; i >= 0; i--) { base[i] += H2[i][o] / S.nodes.length; g.lineTo(i / m * w, h - base[i] * h); }
+    g.closePath(); g.fillStyle = COLORS[o]; g.fill(); g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+  }
+}
+
 function finish(won) {
+  if (S.demo) { S.over = true; setTimeout(() => { if (S.demo) startDemo(); }, 900); return; }
   S.over = true; S.running = false; input.drag = null; input.tap = [];
   const land = S.mode === 'land', name = land ? 'Runde' : 'Level', nr = land ? S.round : S.level;
   if (land) { clearLandSave(); if (won) save(LAND_KEY, ++S.round); }
   else if (won) save(SAVE_KEY, ++S.level);
+  S.hist.push(landCount()); drawHistory();
+  const top = S.foes.map(o => [o, landCount()[o]]).sort((a, b) => b[1] - a[1])[0];
   $('endTitle').textContent = won ? 'Gewonnen' : 'Verloren';
   $('endTitle').className = 'hl ' + (won ? 'win' : 'lose');
   $('endSub').textContent = `${name} ${nr}${won ? ' geschafft' : ''}`;
+  $('endWho').innerHTML = won ? '' : face(top[0]) + `<span><b>${FOES[top[0]].name}</b> war am stärksten</span>`;
+  $('stTime').textContent = clock(S.time); $('stWon').textContent = S.stat.won; $('stLost').textContent = S.stat.lost; $('stSent').textContent = S.stat.sent;
   $('endBtn').textContent = !won ? 'Nochmal' : land ? 'Nächste Runde' : 'Nächstes Level';
-  setTimeout(() => show('endOv', true), 700);
+  sound(won ? 'win' : 'lose'); haptic(won ? 'win' : 'lose'); if (won) confetti();
+  $('toast').classList.remove('show');
+  setTimeout(() => show('endOv', true), won ? 1300 : 800);
+}
+
+function showFoes() {
+  $('foeList').innerHTML = S.foes.map(o => `<li>${face(o)}<div><b>${FOES[o].name}</b><span>${FOES[o].trait}</span></div></li>`).join('');
+  $('foeTag').textContent = S.mode === 'land' ? `Runde ${S.round}` : `Level ${S.level}`;
+  $('foeGoal').textContent = S.mode === 'land' ? 'Erobere alle 401 Kreise.' : 'Besiege alle Gegner.';
+  S.paused = true; show('foeOv', true);
 }
 
 // Neue Runde: kurz "Karte wird erstellt …" anzeigen, dann generieren
-function launch(btn, ovId, mode, resume) {
-  const label = btn.innerHTML;
+function launch(btn, ovId, mode, resume, quiet) {
+  const label = btn.innerHTML, cont = mode === 'land' && resume && readLandSave();
   btn.textContent = 'Karte wird erstellt …'; btn.disabled = true;
   setTimeout(() => {
+    S.demo = false; document.body.classList.remove('menu');
     if (mode === 'land') startLand(resume); else startLevel();
     show(ovId, false);
     btn.innerHTML = label; btn.disabled = false;
+    if (!cont && !quiet) showFoes();
   }, 40);
+}
+
+// Hinter dem Menü läuft ein echtes Gefecht, das die KI allein spielt
+function startDemo() {
+  const lv = S.level; S.level = 5 + Math.floor(Math.random() * 12);
+  S.demo = true; startLevel(0.4); S.level = lv; S.running = false; S.ais.push({ p: 1, t: 1 });
+  cam.z = Math.max(zMin, zDef * 0.72); cam.x = W / 2; cam.y = H / 2; clampCam();
+  document.body.classList.add('menu');
 }
 
 function toMenu() {
   saveLand();
-  S.running = false; S.paused = false; S.nodes = []; S.units = []; S.orders = [];
-  resetInput(); setWorld('random');
-  cam.anim = null; cam.vx = cam.vy = 0; cam.z = zDef; cam.x = W / 2; cam.y = H / 2; clampCam();
   $('toast').classList.remove('show');
   show('pauseOv', false); show('endOv', false); menuLabels(); show('startOv', true);
+  startDemo();
 }
 
 $('startBtn').onclick = () => launch($('startBtn'), 'startOv', 'random');
 $('landBtn').onclick = () => launch($('landBtn'), 'startOv', 'land', true);
-$('endBtn').onclick = () => launch($('endBtn'), 'endOv', S.mode);
+$('endBtn').onclick = () => launch($('endBtn'), 'endOv', S.mode, false, $('endTitle').classList.contains('lose'));
+$('foeBtn').onclick = () => {
+  show('foeOv', false); S.paused = false;
+  if (S.mode === 'land') toast(`Du startest in: ${S.nodes.find(n => n.owner === 1).c.name}. Doppeltipp auf eine Basis wählt alle eigenen im Bild.`, 6000);
+};
 $('pauseBtn').onclick = () => { if (S.running) { S.paused = true; input.drag = null; saveLand(); show('pauseOv', true); } };
 $('viewBtn').onclick = toggleOverview;
 $('resumeBtn').onclick = () => { S.paused = false; show('pauseOv', false); };
-$('restartBtn').onclick = () => launch($('restartBtn'), 'pauseOv', S.mode);
+$('restartBtn').onclick = () => launch($('restartBtn'), 'pauseOv', S.mode, false, true);
+$('rulesBtn').onclick = () => show('rulesOv', true);
+$('rulesOk').onclick = () => show('rulesOv', false);
 $('menuBtn').onclick = toMenu;
 $('endMenuBtn').onclick = toMenu;
-$('resetBtn').onclick = () => {  // setzt nur den gerade gespielten Modus zurück
-  S.running = false;
+let resetArm = 0;
+$('resetBtn').onclick = () => {  // setzt nur den gerade gespielten Modus zurück, erst nach zweitem Tipp
+  if (performance.now() > resetArm) {
+    resetArm = performance.now() + 3000; $('resetBtn').textContent = 'Wirklich? Nochmal tippen';
+    setTimeout(() => { $('resetBtn').textContent = 'Fortschritt zurücksetzen'; }, 3000);
+    return;
+  }
+  S.running = false; resetArm = 0; $('resetBtn').textContent = 'Fortschritt zurücksetzen';
   if (S.mode === 'land') { S.round = 1; save(LAND_KEY, 1); clearLandSave(); } else { S.level = 1; save(SAVE_KEY, 1); }
   toMenu();
 };
+function toggles() {
+  document.querySelectorAll('[data-cfg]').forEach(b => { const on = CFG[b.dataset.cfg]; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+document.querySelectorAll('[data-cfg]').forEach(b => { b.onclick = () => { CFG[b.dataset.cfg] = !CFG[b.dataset.cfg]; saveCfg(); toggles(); unlockAudio(); haptic('select', true); }; });
+toggles();
+$('heads').innerHTML = FOES.map((_, o) => (o > 1 ? face(o) : '')).join('');
+
+// Jeder Knopf bekommt eine durchsichtige Schalter-Fläche, damit ein echter Tipp auf dem iPhone spürbar ist
+document.querySelectorAll('button').forEach(b => {
+  const w = document.createElement('span'), l = document.createElement('label');
+  w.className = 'hw' + (b.classList.contains('btn') ? ' wide' : ''); l.htmlFor = 'hapSw'; l.setAttribute('aria-hidden', 'true');
+  b.replaceWith(w); w.append(b, l);
+  l.addEventListener('click', e => {
+    if (b.disabled) { e.preventDefault(); return; }
+    if (!CFG.haptic) e.preventDefault(); else if (!isIOS) haptic('select');
+    b.click(); sound('ui');
+  });
+});
+// Spielfeld: nur Tipps, die etwas auslösen, schalten den Schalter
+cv.addEventListener('click', e => { if (!tapTick) e.preventDefault(); tapTick = false; });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && S.running && !S.paused) { S.paused = true; input.drag = null; show('pauseOv', true); }
   if (document.hidden) saveLand();
@@ -1275,15 +1628,15 @@ menuLabels();
 let last = performance.now();
 function frame(now) {
   const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-  if (S.running && !S.paused) step(dt);
-  updateCamera(dt);
-  if (S.mode === 'land') landHud();
+  if (S.running && !S.paused) { step(dt); if (S.running) watch(dt); }
+  else if (S.demo && !S.over && !document.hidden) step(dt);
+  updateFx(dt); updateCamera(dt);
+  if (S.running) landHud();
   draw();
   requestAnimationFrame(frame);
 }
 resize();
-buildMap((Math.random() * 1e9) >>> 0, 0.22);  // grobe Karte hinter dem Startbildschirm
-cam.z = zDef; clampCam();
+startDemo();  // Gefecht hinter dem Startbildschirm
 requestAnimationFrame(frame);
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -1291,7 +1644,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 // Für Tests
-window.__bastion = { LAND, input, startLand, saveLand, aiThinkLand, S, MAP, cam, buildMap, step, startLevel, aiThink, order, difficulty, toScreen };
+window.__bastion = { LT, FOES, FX, WATCH, CFG, get AC() { return AC; }, LAND, input, startLand, saveLand, aiThinkLand, S, MAP, cam, buildMap, step, startLevel, aiThink, order, difficulty, toScreen };
 })();
 </script>
 </body>

@@ -18,7 +18,7 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 ## Modi
 
 - **Zufallskarte:** jede Runde eine neue Landkarte, Schwierigkeit steigt pro Level.
-- **Deutschland:** alle 294 Landkreise und 107 kreisfreien Städte (Stand 2026) sind je ein Gebiet, dazu 5 Gegner. Du gewinnst erst, wenn dir alle 401 Kreise gehören, auch die neutralen. Verloren hast du, wenn dir kein Kreis und keine Truppe mehr bleibt. Pausieren oder Verlassen der App speichert die Runde.
+- **Deutschland:** alle 294 Landkreise und 107 kreisfreien Städte (Stand 2026) sind je ein Gebiet, dazu 8 Gegner. Du gewinnst erst, wenn dir alle 401 Kreise gehören, auch die neutralen. Verloren hast du, wenn dir kein Kreis und keine Truppe mehr bleibt. Pausieren oder Verlassen der App speichert die Runde.
 
 ## Regeln im Deutschland-Modus
 
@@ -27,8 +27,28 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 - Als Ziel zählt der ganze Kreis, nicht nur die Basis.
 - Doppeltipp auf eine eigene Basis wählt alle eigenen Basen im Bild. Danach ein Ziel antippen oder von einer gewählten Basis aus ziehen.
 - Nachschub: Volle Kreise ohne Feindkontakt geben Truppen automatisch Richtung Front weiter. Das gilt für alle Parteien.
-- Hältst du mehr als 40 % der Kreise, werden die Gegner schrittweise langsamer und bekommen weniger Nachschub. So lassen sich auch die letzten Kreise erobern.
+- Hältst du mehr als 25 % der Kreise, werden die Gegner schrittweise langsamer und bekommen weniger Nachschub. So lassen sich auch die letzten Kreise erobern.
 - Die Leiste unten zeigt den Anteil der Kreise.
+
+## Gegner
+
+| Farbe | Name | Eigenschaft |
+|---|---|---|
+| Rot | Brutus | greift sofort und pausenlos an, deckt sich kaum |
+| Orange | Greta Gold | +30 % Nachschub, will die reichsten Gebiete |
+| Lila | Viktor Plan | schlägt mit vielen Basen gleichzeitig zu |
+| Grün | Mauer-Mia | +30 % Verteidigung, hält jede Basis |
+| Pink | Nina Langfinger | schnappt sich Basen, sobald sie leer stehen |
+| Türkis | Flitz | Truppen marschieren 50 % schneller |
+| Braun | Bodo Beton | +50 % Kapazität, liebt Festungen |
+| Schiefer | Rita Rache | jagt den, der sie zuletzt angegriffen hat |
+
+## Haptik und Ton
+
+- **iPhone ab iOS 26.5:** Impuls bei Tipps (Knöpfe, Basis auswählen, Ziel antippen). Beim Ziehen und bei Eroberungen lässt Apple in Web-Apps keine Impulse mehr zu, dort gibt es Ton und Animation.
+- **iPhone mit iOS 18 bis 26.4:** zusätzlich beim Ziehen und kurz nach einer Berührung.
+- **Android:** eigene Vibrationsmuster für alle Ereignisse.
+- Beides lässt sich im Hauptmenü und in der Pause abschalten.
 
 ## Spielregeln
 
@@ -42,11 +62,11 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 - Gegnerische Truppen, die sich unterwegs begegnen, vernichten sich gegenseitig.
 - Die Leiste unten zeigt die Gesamtstärke aller Parteien.
 - Jede Runde hat eine neu erzeugte Landkarte in einer von fünf Farbwelten; die Gebiete färben sich in der Farbe ihres Besitzers.
-- Mit jedem Level: mehr Gegner (bis zu 5 Gegnerfarben), schnellere und klügere KI, die gezielt verteidigt, mehrere Basen kombiniert und bevorzugt dich angreift.
+- Mit jedem Level: mehr Gegner (auf der Zufallskarte 2 bis 7 Gegner), schnellere und klügere KI, die gezielt verteidigt, mehrere Basen kombiniert und bevorzugt dich angreift.
 
 ## Updates
 
-Nach Änderungen an den Dateien in `sw.js` die Zeile `const CACHE = 'bastion-v8'` hochzählen, damit das iPhone die neue Version lädt. Die App zeigt das Update beim übernächsten Start.
+Nach Änderungen an den Dateien in `sw.js` die Zeile `const CACHE = 'bastion-v9'` hochzählen, damit das iPhone die neue Version lädt. Die App zeigt das Update beim übernächsten Start.
 
 ## Kartendaten
 
