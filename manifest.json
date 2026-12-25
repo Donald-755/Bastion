@@ -1,12 +1,12 @@
 {
   "name": "Bastion",
   "short_name": "Bastion",
-  "description": "Minimalistisches Strategiespiel – erobere alle Gebiete.",
+  "description": "Erobere Fantasiekarten, Länder und die Welt – allein, online oder an einem Gerät.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#fff6e5",
   "theme_color": "#fff6e5",
   "icons": [

@@ -1,34 +1,37 @@
 # Bastion
 
-Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mit härteren Kämpfen. Heller Neobrutalismus-Look, läuft komplett offline als Web-App auf dem iPhone.
+Strategiespiel im Stil von State.io: Gebiete erobern auf Fantasiekarten und auf 13 echten Karten, allein, online oder zu mehreren an einem Gerät. Läuft als Web-App auf iPhone und iPad, allein auch ohne Internet.
 
 ## Auf GitHub veröffentlichen
 
-1. Auf github.com ein neues **öffentliches** Repository anlegen, z. B. `bastion`.
-2. **Add file → Upload files** und alle Dateien hochladen (es gibt keine Unterordner, `.nojekyll` ist optional). `index.html` muss direkt im Hauptverzeichnis liegen.
-3. **Settings → Pages**: unter *Build and deployment* „Deploy from a branch“, Branch `main`, Ordner `/ (root)` wählen, speichern.
-4. Nach ca. 1 Minute ist das Spiel erreichbar unter `https://<dein-name>.github.io/bastion/`.
+1. Auf github.com ein **öffentliches** Repository anlegen, z. B. `bastion`.
+2. **Add file → Upload files** und alle Dateien aus der ZIP hochladen. Es gibt keine Unterordner, `.nojekyll` ist optional.
+3. **Settings → Pages**: „Deploy from a branch“, Branch `main`, Ordner `/ (root)`, speichern.
+4. Nach etwa einer Minute läuft das Spiel unter `https://<dein-name>.github.io/bastion/`.
+5. Die Adresse in **Safari** öffnen, Teilen → **Zum Home-Bildschirm**.
 
-## Auf den iPhone-Homescreen
+Beim Umstieg von einer älteren Version: alle Dateien ersetzen. `kreise.js` und ein alter Ordner `icons` können gelöscht werden.
 
-1. Die Adresse in **Safari** öffnen.
-2. Teilen-Symbol → **Zum Home-Bildschirm** → Hinzufügen.
-3. Vom Homescreen starten: Vollbild ohne Browserleiste, funktioniert auch offline.
+## Spielarten
 
-## Modi
+- **Fantasiekarten:** jedes Level eine neue Landkarte.
+- **Länder:** Deutschland (401 Kreise), Österreich, Schweiz, Frankreich, Italien, Spanien, Großbritannien, Türkei, USA, Brasilien, Japan, Europa und die Welt. Jede Karte hat eigene Runden, angefangene Runden werden gesichert.
+- **Tageskarte:** für alle am selben Tag dieselbe Karte, zum Wochenende hin schwerer.
+- **Freies Spiel:** Karte, Zahl und Stärke der Gegner selbst wählen.
+- **Mehrspieler online:** eine Person erstellt einen Raum, die anderen kommen per QR-Code, Link oder vierstelligem Code dazu (bis zu 4).
+- **Mehrspieler an einem Gerät:** geteilter Bildschirm für 2 bis 4 Personen. Die obere Hälfte ist gedreht, damit man sich gegenübersitzen kann (in der Pause umschaltbar).
+- Im Mehrspieler: jeder gegen jeden oder gemeinsam gegen die KI.
 
-- **Zufallskarte:** jede Runde eine neue Landkarte, Schwierigkeit steigt pro Level.
-- **Deutschland:** alle 294 Landkreise und 107 kreisfreien Städte (Stand 2026) sind je ein Gebiet, dazu 8 Gegner. Du gewinnst erst, wenn dir alle 401 Kreise gehören, auch die neutralen. Verloren hast du, wenn dir kein Kreis und keine Truppe mehr bleibt. Pausieren oder Verlassen der App speichert die Runde.
+## Regeln
 
-## Regeln im Deutschland-Modus
-
-- Die echte Fläche bestimmt die Produktion: unter 300 km² = 1 Kästchen, unter 900 km² = 2, unter 1500 km² = 3, darüber 4.
-- Kreisfreie Städte sind Festungen.
-- Als Ziel zählt der ganze Kreis, nicht nur die Basis.
-- Doppeltipp auf eine eigene Basis wählt alle eigenen Basen im Bild. Danach ein Ziel antippen oder von einer gewählten Basis aus ziehen.
-- Nachschub: Volle Kreise ohne Feindkontakt geben Truppen automatisch Richtung Front weiter. Das gilt für alle Parteien.
-- Hältst du mehr als 25 % der Kreise, werden die Gegner schrittweise langsamer und bekommen weniger Nachschub. So lassen sich auch die letzten Kreise erobern.
-- Die Leiste unten zeigt den Anteil der Kreise.
+- Von einer eigenen Basis auf ein Ziel ziehen schickt Truppen. Über mehrere eigene Basen wischen ergibt einen gemeinsamen Angriff. Das ganze Gebiet zählt als Ziel.
+- Oder erst Basis, dann Ziel antippen. Doppeltipp wählt alle eigenen Basen im Bild.
+- Der Knopf unten links wechselt zwischen allen und der Hälfte der Truppen.
+- Kästchen in der Basis zeigen den Nachschub: 1 = 0,45/s, 2 = 0,75/s, 3 = 1,1/s, 4 = 1,5/s. Der schwarze Ring zeigt den Füllstand.
+- Verteidiger sind im Vorteil: Ein Angreifer zieht bei kleinen Basen 1/1,15, bei mittleren 1/1,3 und bei Festungen 1/1,55 Verteidiger ab.
+- Truppen, die sich unterwegs begegnen, vernichten sich.
+- Länderkarten: Volle Gebiete ohne Feindkontakt geben Truppen von selbst Richtung Front weiter (gilt für alle). Hältst du mehr als 25 % der Gebiete, werden die Gegner schrittweise schwächer.
+- Allein gewinnst du auf Länderkarten erst mit allen Gebieten. Im Mehrspieler gewinnt, wer übrig bleibt.
 
 ## Gegner
 
@@ -43,31 +46,26 @@ Strategiespiel im Stil von State.io – ohne Shop, Skins oder Werbung, dafür mi
 | Braun | Bodo Beton | +50 % Kapazität, liebt Festungen |
 | Schiefer | Rita Rache | jagt den, der sie zuletzt angegriffen hat |
 
-## Haptik und Ton
+## Mehrspieler: Technik
 
-- **iPhone ab iOS 26.5:** Impuls bei Tipps (Knöpfe, Basis auswählen, Ziel antippen). Beim Ziehen und bei Eroberungen lässt Apple in Web-Apps keine Impulse mehr zu, dort gibt es Ton und Animation.
-- **iPhone mit iOS 18 bis 26.4:** zusätzlich beim Ziehen und kurz nach einer Berührung.
-- **Android:** eigene Vibrationsmuster für alle Ereignisse.
-- Beides lässt sich im Hauptmenü und in der Pause abschalten.
+Die Geräte verbinden sich direkt miteinander (WebRTC), das Gerät des Gastgebers rechnet die Partie. Ein öffentlicher Server von [PeerJS](https://peerjs.com) vermittelt nur den Raumcode. Am zuverlässigsten klappt es im selben WLAN. In Mobilfunk- oder Firmennetzen kann die direkte Verbindung scheitern, dann hilft das Spiel an einem Gerät. Bricht eine Verbindung ab, übernimmt die KI, bis die Person zurück ist. Verlässt der Gastgeber die App, pausiert die Partie für alle.
 
-## Spielregeln
+## Haptik
 
-- Ziehe von einer blauen Basis auf ein Ziel: alle Truppen der Basis marschieren los.
-- Wische über mehrere eigene Basen und lass auf dem Ziel los, um gemeinsam anzugreifen.
-- Alternativ: eigene Basis antippen, dann Ziel antippen.
-- Die Karte ist größer als der Bildschirm: auf freier Fläche wischen zum Verschieben, mit zwei Fingern zoomen. Der Knopf oben rechts wechselt zwischen Gesamtansicht und deiner Basis. Ziehst du einen Angriff an den Bildschirmrand, scrollt die Karte mit.
-- Jede Basis gehört zu einem Gebiet. Gebiete gibt es in vier Größen: je größer das Gebiet, desto mehr Truppen bringt es hervor (Kästchen in der Basis: 1 = 0,45/s, 2 = 0,75/s, 3 = 1,1/s, 4 = 1,5/s).
-- Die Basisgröße bestimmt dagegen Kapazität (schwarzer Ring = Füllstand) und Verteidigung. Neutrale (weiße) Basen wachsen nicht.
-- **Verteidigerbonus:** Ein Angreifer zieht bei kleinen Basen nur 1/1,15, bei mittleren 1/1,3 und bei Festungen (gestrichelter Ring) 1/1,55 Verteidiger ab.
-- Gegnerische Truppen, die sich unterwegs begegnen, vernichten sich gegenseitig.
-- Die Leiste unten zeigt die Gesamtstärke aller Parteien.
-- Jede Runde hat eine neu erzeugte Landkarte in einer von fünf Farbwelten; die Gebiete färben sich in der Farbe ihres Besitzers.
-- Mit jedem Level: mehr Gegner (auf der Zufallskarte 2 bis 7 Gegner), schnellere und klügere KI, die gezielt verteidigt, mehrere Basen kombiniert und bevorzugt dich angreift.
+- **iPhone ab iOS 26.5:** Impuls nur bei echten Tipps (Knöpfe, Basis wählen, Ziel antippen).
+- **iOS 18 bis 26.4:** zusätzlich beim Ziehen und kurz nach einer Berührung.
+- **Android:** Vibrationsmuster für alle Ereignisse.
 
-## Updates
+## Dateien
 
-Nach Änderungen an den Dateien in `sw.js` die Zeile `const CACHE = 'bastion-v9'` hochzählen, damit das iPhone die neue Version lädt. Die App zeigt das Update beim übernächsten Start.
+`index.html` Seite und Aussehen · `app.js` Spiel · `karten.js` Karten · `lib.js` PeerJS und QR-Code (Lizenztexte am Dateianfang) · `sw.js` Offline-Speicher · `manifest.json` und Bilder für den Home-Bildschirm
+
+Nach eigenen Änderungen in `sw.js` die Zahl in `const CACHE = 'bastion-v10'` erhöhen. Die App lädt dann beim nächsten Öffnen alles neu und übernimmt es im Hauptmenü von selbst.
 
 ## Kartendaten
 
-Kreisgrenzen in `kreise.js`: © [BKG](https://www.bkg.bund.de) (2021) [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), [Datenquellen](https://sgx.geodatenzentrum.de/web_public/Datenquellen_vg_nuts.pdf). Daten verändert: Grenzen vereinfacht, kleine Inseln weggelassen, Eisenach dem Wartburgkreis zugeschlagen (seit 2021), Hanau als kreisfreie Stadt herausgelöst (seit 2026). Der Quellenvermerk muss sichtbar bleiben.
+- **Deutschland:** VG250, © [BKG](https://www.bkg.bund.de) (2021) [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0), [Datenquellen](https://sgx.geodatenzentrum.de/web_public/Datenquellen_vg_nuts.pdf). Verändert: vereinfacht, kleine Inseln weggelassen, Stand 2026 (Eisenach im Wartburgkreis, Hanau kreisfrei).
+- **Österreich:** Statistik Austria – data.statistik.gv.at, aufbereitet von [Flooh Perlot](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria), Stand 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de). Verändert: vereinfacht.
+- **Alle anderen:** [Natural Earth](https://www.naturalearthdata.com), gemeinfrei. Vereinfacht, Grenzen der Europa- und Weltkarte nach deutscher Sicht. Sehr kleine Gebiete sind zusammengefasst (z. B. Paris mit Nachbar-Départements, Brasília bei Goiás) oder fehlen (kleine Inselstaaten). Alaska, Hawaii, die Kanaren und Okinawa sind versetzt eingezeichnet.
+
+Die Quellenhinweise in der App müssen sichtbar bleiben.
