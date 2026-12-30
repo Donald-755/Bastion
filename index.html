@@ -121,15 +121,35 @@
   .got { display:grid; gap:8px; width:100%; } .got:empty { display:none; } .got div { display:flex; gap:11px; align-items:center; text-align:left; background:var(--yellow); border:3px solid var(--ink); border-radius:12px; padding:7px 10px; font-size:12.5px; line-height:1.25; } .got b { display:block; font-size:15px; font-weight:900; } .got .medal { background:#fff !important; }
   #table { width:100%; border-collapse:collapse; font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; } #table th { font-size:11px; color:#555; padding:0 4px 4px; text-align:right; } #table td { border-top:2.5px solid var(--ink); padding:7px 4px; text-align:right; } #table td:first-child { display:flex; align-items:center; gap:8px; text-align:left; } #table .face { width:28px; height:28px; }
   #halfBtn { position:absolute; left:14px; } #emoBtn { position:absolute; right:14px; display:none; font-size:20px; }
-  .corner { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 40px); } .corner.l { left:14px; } .corner.r { right:14px; display:none; } body.online .corner.r { display:block; }
+  .corner { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 40px); } .corner.l { left:14px; } .corner.r { right:14px; display:flex; gap:10px; } #emoBtn { visibility:hidden; } body.online #emoBtn { visibility:visible; }
+  #mobBtn { position:relative; background:var(--yellow); } #mobBtn.wait { background:conic-gradient(#cfcabf var(--p,0%), #fff 0); } #mobBtn.wait svg { display:none; } #mobSec { font-size:17px; font-weight:900; } #mobSec:empty { display:none; }
   #halfBtn, #emoBtn { position:static; display:flex; } #halfBtn { width:auto; padding:0 11px; font-size:14px; letter-spacing:0; } #halfBtn.on { background:var(--yellow); }
-  body.menu .corner, body.split .corner.l { display:none; }
+  body.menu .corner, body.split .corner { display:none; }
   body.split #hud { top:50%; transform:translateY(-50%); justify-content:center; padding:0; } body.split #hud #lvl, body.split #hud .hw:last-child { display:none; }
-  #emoBar { position:absolute; right:68px; bottom:calc(env(safe-area-inset-bottom) + 40px); display:none; gap:6px; background:#fff; border:3px solid var(--ink); border-radius:14px; box-shadow:3px 3px 0 var(--ink); padding:5px 8px; } body.online #emoBar.open { display:flex; animation:pop .25s cubic-bezier(.2,1.5,.4,1); } #emoBar button { border:0; background:none; font-size:25px; padding:2px; line-height:1; }
+  #emoBar { position:absolute; right:14px; bottom:calc(env(safe-area-inset-bottom) + 100px); display:none; gap:6px; background:#fff; border:3px solid var(--ink); border-radius:14px; box-shadow:3px 3px 0 var(--ink); padding:5px 8px; } body.online #emoBar.open { display:flex; animation:pop .25s cubic-bezier(.2,1.5,.4,1); } #emoBar button { border:0; background:none; font-size:25px; padding:2px; line-height:1; }
   .emo { font-size:26px; line-height:1; }
   #count { position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; font-size:min(34vw,230px); font-weight:900; color:#fff; -webkit-text-stroke:.09em var(--ink); paint-order:stroke fill; text-shadow:.05em .06em 0 var(--ink); letter-spacing:-.03em; } #count.show { display:flex; } #count.hit { animation:slam .5s cubic-bezier(.2,1.6,.4,1); } @keyframes slam { from { transform:scale(2.4); opacity:0; } }
   .legal { text-align:left; font-size:13px; line-height:1.5; color:#333; display:grid; gap:10px; } .legal a { color:var(--ink); font-weight:700; }
-  @media (max-width:350px) { .two { gap:9px; } .two .btn { font-size:12.5px; padding:10px 4px; letter-spacing:0; } .two .btn small { font-size:10.5px; } }
+  /* Version 13 */
+  body:not(.online) .corner.r .hw:first-child { display:none; }
+  .two.three { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } .two.three .btn { font-size:12.5px; padding:11px 2px; letter-spacing:0; } .two.three .btn small { font-size:10.5px; }
+  #tutBox { position:absolute; left:50%; top:calc(env(safe-area-inset-top) + 70px); width:min(calc(100% - 28px),460px); transform:translateX(-50%); background:#fff; border:3px solid var(--ink); border-radius:16px; box-shadow:5px 5px 0 var(--ink); padding:12px 14px 11px; display:none; font-size:15.5px; line-height:1.38; font-weight:600; color:#222; }
+  #tutBox.show { display:block; animation:tutin .32s cubic-bezier(.2,1.5,.4,1); } @keyframes tutin { from { opacity:0; transform:translate(-50%,-14px) scale(.96); } } #tutBox b { font-weight:900; color:var(--ink); }
+  .tutrow { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; min-height:38px; } .tutrow i { font-style:normal; font-weight:900; font-size:13px; color:#666; } #tutNextRow { min-width:84px; text-align:right; } .tutrow .chip.pick { padding:10px 18px; }
+  body.tut #toast { display:none; } body.tut:not(.tutmob) .corner.r { display:none; }
+  .pulse { animation:pulse 1s ease-in-out infinite; } @keyframes pulse { 50% { transform:scale(1.16); box-shadow:0 0 0 6px var(--yellow), 0 0 0 9px var(--ink); } } @media (prefers-reduced-motion:reduce) { .pulse, #tutBox.show { animation:none; } .pulse { outline:6px solid var(--pink); } }
+  /* Version 11 */
+  .hl.tiny { font-size:24px; } .goal:empty { display:none; }
+  .grid h2 { grid-column:1/-1; margin:8px 0 -4px; font-size:19px; font-weight:900; text-align:left; letter-spacing:-.2px; } .grid h2:first-child { margin-top:0; }
+  .crown.s0 { background:#fff; } .crown.s2 { background:var(--pink); color:#fff; } .crown.s3 { background:var(--ink); color:var(--yellow); }
+  .block { width:100%; text-align:left; font-weight:800; font-size:15px; display:grid; gap:7px; } .block small { font-size:12.5px; line-height:1.35; font-weight:600; color:#444; } .block small:empty { display:none; }
+  .seg { display:flex; width:100%; border:3px solid var(--ink); border-radius:12px; background:#fff; box-shadow:3px 3px 0 var(--ink); overflow:hidden; } .seg .hw { flex:1 1 0; min-width:0; } .seg .hw > label { inset:-3px 0; } .seg .hw + .hw button { border-left:2.5px solid var(--ink); }
+  .seg button { width:100%; border:0; background:none; font-family:inherit; font-size:14px; font-weight:800; color:#444; padding:11px 2px; line-height:1; } .seg button.on { background:var(--yellow); color:var(--ink); font-weight:900; } .seg[data-k="diff"] .hw:last-child button.on { background:var(--ink); color:var(--yellow); }
+  .foerow { display:flex; flex-wrap:wrap; gap:8px; width:100%; } .foe { border:0; background:none; padding:0; line-height:0; } .hw:active > .foe { transform:scale(.88); }
+  #foeInfo { width:100%; text-align:left; margin-top:-5px; } .extra { width:100%; display:grid; gap:14px; } .chip.more { color:var(--ink); }
+  #lobbyOv.guest .seg, #lobbyOv.guest .foerow { pointer-events:none; box-shadow:none; }
+  @media (max-width:350px) { .hl.small { font-size:25px; } .hl.tiny { font-size:19px; } .grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:11px; } .tile b { font-size:13.5px; } .seg button { font-size:12.5px; } .two { gap:9px; } .two .btn { font-size:12.5px; padding:10px 4px; letter-spacing:0; } .two .btn small { font-size:10.5px; } }
+  @media (max-width:350px) { .two.three { gap:8px; } .two.three .btn { font-size:10.5px; } .two.three .btn small { font-size:10px; } #tutBox { font-size:14px; } }
   @media (min-width:700px) { .card { max-width:440px; padding:30px 28px 26px; gap:17px; } .btn { font-size:20px; } #lvl { font-size:18px; } .icon { width:52px; height:52px; } .foes b { font-size:17px; } .foes span, .rules li { font-size:15px; } }
 </style>
 </head>
@@ -146,7 +166,7 @@
   </button>
 </div>
 <div class="corner l"><button class="icon" id="halfBtn" aria-label="Wie viele Truppen geschickt werden">100 %</button></div>
-<div class="corner r"><button class="icon" id="emoBtn" aria-label="Reaktion schicken">☺︎</button></div>
+<div class="corner r"><button class="icon" id="emoBtn" aria-label="Reaktion schicken">☺︎</button><button class="icon" id="mobBtn" aria-label="Mobilmachung: Truppen an die Grenze verlegen"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M6 3v21" stroke="#111" stroke-width="3.4" stroke-linecap="round"/><path d="M7 4l15 5-15 6z" fill="#3d7bff" stroke="#111" stroke-width="2.6" stroke-linejoin="round"/></svg><b id="mobSec"></b></button></div>
 <div id="emoBar"></div>
 <div id="count" aria-live="assertive"></div>
 <div id="toast" role="status"></div>
@@ -159,8 +179,34 @@
     <button class="btn land" id="landBtn">Länder<small id="landSub"></small></button>
     <button class="btn multi" id="multiBtn">Mehrspieler<small>online oder am selben Gerät</small></button>
     <div class="two"><button class="btn sec" id="dayBtn">Tageskarte<small id="daySub"></small></button><button class="btn sec" id="freeBtn">Freies Spiel<small>frei wählbar</small></button></div>
-    <div class="two"><button class="btn sec" id="medalBtn">Erfolge<small id="medalSub"></small></button><button class="btn sec" id="rulesBtn">Regeln<small>kurz erklärt</small></button></div>
+    <div class="two three"><button class="btn sec" id="tutBtn">Tutorial<small id="tutSub"></small></button><button class="btn sec" id="rulesBtn">Regeln<small>kurz erklärt</small></button><button class="btn sec" id="medalBtn">Erfolge<small id="medalSub"></small></button></div>
     <div class="row"><button class="chip" data-cfg="sound">Ton</button><button class="chip" data-cfg="haptic">Haptik</button></div>
+  </div>
+</div>
+
+<div id="tutBox"><div id="tutTxt"></div><div class="tutrow"><button class="chip more" id="tutSkip">Beenden</button><i id="tutNum"></i><span id="tutNextRow"><button class="chip pick" id="tutNext">Weiter</button></span></div></div>
+
+<div class="overlay" id="newOv">
+  <div class="card">
+    <h1><span class="hl small">Neu hier?</span></h1>
+    <div class="note">Das Tutorial erklärt dir in etwa drei Minuten Schritt für Schritt alles, was du brauchst.</div>
+    <button class="btn" id="newTutBtn">Tutorial starten</button>
+    <button class="btn sec" id="newSkipBtn">Direkt zum Menü</button>
+  </div>
+</div>
+
+<div class="overlay" id="tutOv">
+  <div class="card">
+    <h1><span class="hl win small">Ausgebildet</span></h1>
+    <ul class="rules">
+      <li>Vor jeder Runde wählst du <b>Stärke</b>, Anzahl und Art der Gegner. Fang mit Leicht oder Mittel an.</li>
+      <li>Jeder Gegner hat einen eigenen <b>Charakter</b>. Tippe im Spiel auf sein Gebiet, um ihn kennenzulernen.</li>
+      <li>Auf <b>Länderkarten</b> brauchst du alleine alle Gebiete zum Sieg. Gestrichelte Linien sind Seewege.</li>
+      <li>Setze die <b>Mobilmachung</b> vor einem großen Angriff oder in der Not ein. Dein Hinterland ist danach fast leer.</li>
+      <li>Unter <b>Mehrspieler</b> spielst du online oder mit anderen am selben Gerät.</li>
+    </ul>
+    <button class="btn" id="tutPlayBtn">Erste Runde</button>
+    <button class="btn sec" id="tutMenuBtn">Hauptmenü</button>
   </div>
 </div>
 
@@ -168,7 +214,7 @@
   <div class="card wide">
     <h1><span class="hl" id="landsTitle">Länder</span></h1>
     <div class="grid" id="landGrid"></div>
-    <div class="src">Karten: © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2021) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · Statistik Austria / Flooh Perlot, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a> · Natural Earth. Daten verändert.</div>
+    <div class="src">Karten: © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2021) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a> · © Stadt Aachen, dl-de/by-2-0 · Statistik Austria / Flooh Perlot, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a> · Natural Earth. Daten verändert.</div>
     <div class="row"><button class="chip" id="creditsBtn">Quellen</button></div>
     <button class="btn sec" id="landsBack">Zurück</button>
   </div>
@@ -192,13 +238,24 @@
 <div class="overlay" id="lobbyOv">
   <div class="card">
     <h1><span class="hl small" id="lobTitle">Raum</span></h1>
+    <div class="goal" id="lobGoal"></div>
     <div class="share" id="lobShare"><canvas id="lobQr"></canvas><div><span>Mit der Kamera scannen oder unter „Mehrspieler“ den Code eingeben.</span><button class="chip pick" id="lobLink">Link teilen</button></div></div>
     <ul class="players" id="lobPlayers"></ul>
     <div class="set" id="lobCount">Personen<div><button class="step" id="playLess" aria-label="weniger Personen">−</button><b id="numPlayers"></b><button class="step" id="playMore" aria-label="mehr Personen">+</button></div></div>
     <div style="width:100%" id="lobMapRow"><button class="tile row fill" id="lobMap"><canvas width="300" height="220"></canvas><span><b></b><small></small></span></button></div>
+    <div class="block"><span>Stärke der KI</span><div class="seg" data-k="diff" role="group" aria-label="Stärke der KI"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button><button data-v="3">Extrem</button></div><small id="lobHint"></small></div>
     <div class="set">KI-Gegner<div><button class="step" id="foeLess" aria-label="weniger Gegner">−</button><b id="numFoes"></b><button class="step" id="foeMore" aria-label="mehr Gegner">+</button></div></div>
-    <div class="set">Stärke der KI<button class="chip pick" id="lobDiff"></button></div>
+
+    <div class="foerow" id="foeRow"></div><div class="note" id="foeInfo"></div>
     <div class="set" id="lobCoopRow">Modus<button class="chip pick" id="lobCoop"></button></div>
+    <div class="extra" id="lobExtra">
+      <div class="block"><span>Tempo</span><div class="seg" data-k="speed" role="group" aria-label="Tempo"><button data-v="0.7">Ruhig</button><button data-v="1">Normal</button><button data-v="1.5">Schnell</button></div></div>
+      <div class="block"><span>Startgebiete für alle</span><div class="seg" data-k="start" role="group" aria-label="Startgebiete"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
+      <div class="block"><span>Neutrale Gebiete</span><div class="seg" data-k="neutral" role="group" aria-label="Neutrale Gebiete"><button data-v="0.4">Schwach</button><button data-v="1">Normal</button><button data-v="1.8">Stark</button></div></div>
+      <div class="block"><span>Mobilmachung</span><div class="seg" data-k="mob" role="group" aria-label="Mobilmachung"><button data-v="0">Aus</button><button data-v="45">alle 45 s</button><button data-v="20">alle 20 s</button></div></div>
+      <div class="block" id="goalRow"><span>Sieg mit</span><div class="seg" data-k="goal" role="group" aria-label="Siegbedingung"><button data-v="1">allen</button><button data-v="0.75">75 %</button><button data-v="0.5">50 %</button></div></div>
+    </div>
+    <div class="row" id="lobMoreRow"><button class="chip more" id="lobMore"></button></div>
     <div class="note" id="lobWait"></div>
     <button class="btn" id="lobStart">Los</button>
     <button class="btn sec" id="lobBack">Zurück</button>
@@ -224,7 +281,9 @@
       <li>Freie Fläche wischen verschiebt, zwei Finger zoomen, oben rechts siehst du alles.</li>
       <li>Kästchen zeigen den Nachschub (1–4). Verteidiger sind im Vorteil, <b>Festungen</b> (gestrichelter Ring) besonders.</li>
       <li>Auf Länderkarten geben volle Gebiete im Hinterland ihre Truppen von selbst Richtung Front weiter. Gestrichelte Linien sind Seewege.</li>
-      <li>Allein eroberst du auf Länderkarten alle Gebiete. Im Mehrspieler gewinnt, wer übrig bleibt.</li>
+      <li>Allein eroberst du auf Länderkarten alle Gebiete. Im Mehrspieler gewinnt, wer übrig bleibt oder das eingestellte Ziel erreicht.</li>
+      <li>Vor jeder Runde stellst du Stärke, Gegner, Tempo und mehr ein. <b>Extrem</b> hat keinen Bonus, spielt aber sehr klug.</li>
+      <li>Die Fahne unten rechts ist die <b>Mobilmachung</b>: Alle Truppen aus dem Hinterland marschieren in die Grenzgebiete, je Gebiet bleiben 3 als Wache. Grenzgebiete dürfen danach 20 s lang übervoll sein. Dann läuft die Abklingzeit.</li>
       <li>Ein rotes <b>!</b> heißt: Diese Basis fällt gleich. Pfeile am Rand führen dich hin.</li>
     </ul>
     <button class="btn sec" id="rulesBack">Alles klar</button>
@@ -236,6 +295,7 @@
     <h1><span class="hl">Quellen</span></h1>
     <div class="legal">
       <div><b>Deutschland:</b> Verwaltungsgebiete VG250, © <a href="https://www.bkg.bund.de" target="_blank" rel="noopener">BKG</a> (2021) <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>, <a href="https://sgx.geodatenzentrum.de/web_public/Datenquellen_vg_nuts.pdf" target="_blank" rel="noopener">Datenquellen</a>. Daten verändert: vereinfacht, auf den Stand 2026 gebracht (Eisenach, Hanau).</div>
+      <div><b>Aachen:</b> Statistische Bezirke, © <a href="https://offenedaten.aachen.de/dataset/statistische-bezirke-grenzen" target="_blank" rel="noopener">Stadt Aachen</a>, Fachbereich Geoinformation und Bodenordnung, <a href="https://www.govdata.de/dl-de/by-2-0" target="_blank" rel="noopener">dl-de/by-2-0</a>. Daten verändert: vereinfacht.</div>
       <div><b>Österreich:</b> Statistik Austria (data.statistik.gv.at), aufbereitet von <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria" target="_blank" rel="noopener">Flooh Perlot</a>, Stand 2021, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>. Daten verändert.</div>
       <div><b>Alle anderen Karten:</b> <a href="https://www.naturalearthdata.com" target="_blank" rel="noopener">Natural Earth</a>, gemeinfrei. Grenzen nach deutscher Sicht, vereinfacht; sehr kleine Gebiete sind zusammengefasst oder fehlen.</div>
       <div><b>Technik:</b> <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a> und <a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator</a> (MIT-Lizenz). Online-Partien laufen direkt zwischen euren Geräten; ein öffentlicher PeerJS-Server vermittelt die Verbindung.</div>
@@ -276,6 +336,7 @@
     <div class="stats" id="stats"><div><b id="stTime"></b>Dauer</div><div><b id="stSent"></b>Truppen geschickt</div><div><b id="stWon"></b>erobert</div><div><b id="stLost"></b>verloren</div></div>
     <table id="table"></table>
     <button class="btn" id="endBtn">Weiter</button>
+    <div style="width:100%" id="endSetRow"><button class="btn sec" id="endSetBtn">Einstellungen ändern</button></div>
     <button class="btn sec" id="endMenuBtn">Hauptmenü</button>
   </div>
 </div>

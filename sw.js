@@ -1,6 +1,6 @@
 // Offline-Speicher. Alle Dateien einer Version gehören zusammen: Bei Änderungen am Spiel die Nummer erhöhen,
 // dann lädt die App alles neu und übernimmt es im Hauptmenü von selbst.
-const CACHE = 'bastion-v10';
+const CACHE = 'bastion-v15';
 const ASSETS = ['./', './index.html', './app.js', './lib.js', './karten.js', './manifest.json',
   './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
